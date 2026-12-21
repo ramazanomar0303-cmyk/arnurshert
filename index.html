@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ақылды өрт қауіпсіздігі жүйесі</title>
-<meta name="claude:search" content="Ақылды өрт қауіпсіздігі жүйесі туралы IoT жоба сайты: ESP32, жалын датчигі, зуммер мен LED, Blynk арқылы смартфонға хабарлама. Сайтта жұмыс принципі, компоненттер, қосылу схемасы, код және браузерде Arduino кодын орындайтын интерактивті симулятор бар. Қараңғы, от түсті дизайн.">
+<meta name="claude:search" content="Ақылды өрт қауіпсіздігі жүйесі туралы IoT жоба сайты: ESP32, жалын датчигі, зуммер мен LED,  Сайтта жұмыс принципі, компоненттер, қосылу схемасы, код және браузерде Arduino кодын орындайтын интерактивті симулятор бар. Қараңғы, от түсті дизайн.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@ svg text{font-family:'Inter',sans-serif}
 </head>
 <body>
 
-<!-- ================= НАВИГАЦИЯ ================= -->
+<!-- ================= НАВИАЦИЯ ================= -->
 <style>
 .nav{position:sticky;top:0;z-index:50;background:#140806e6;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff14;color:#fbeee8}
 .nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
@@ -87,7 +87,7 @@ svg text{font-family:'Inter',sans-serif}
 <section class="hero" id="home">
   <div class="wrap">
     <div>
-      <span class="tag"><i></i>IoT жоба · ESP32 · Blynk</span>
+      <span class="tag"><i></i>IoT жоба · ESP32</span>
       <h1>Ақылды <span>өрт қауіпсіздігі</span> жүйесі</h1>
       <p class="lead">Жалын датчигі отты бірнеше секундта сезеді. ESP32 адамның қатысуынсыз шешім қабылдап, зуммер мен қызыл LED арқылы дабыл қағады және Wi-Fi және Blynk бұлты арқылы иесінің смартфонына push-хабарлама жібереді. Үйде, мектепте немесе зертханада ешкім жоқ кезде де өрт назардан тыс қалмайды.</p>
       <div class="actions">
@@ -275,7 +275,7 @@ svg text{font-family:'Inter',sans-serif}
   <div class="wrap">
     <span class="kicker">Компоненттер</span>
     <h2>Жүйе неден тұрады</h2>
-    <p class="lead">Талап бойынша жобада бір датчик және атқарушы құрылғылар (зуммер мен LED), ESP32 микроконтроллері және Blynk бұлттық платформасы бар.</p>
+    <p class="lead">Талап бойынша жобада бір датчик және атқарушы құрылғылар (зуммер мен LED), ESP32 микроконтроллер бар.</p>
     <div class="parts" id="parts-grid"></div>
   </div>
 </section>
@@ -509,7 +509,7 @@ td code{font-family:var(--mono);font-size:13px;color:var(--fire);font-weight:600
       </div>
       </div>
 
-      <!-- Смартфон (Blynk) -->
+      < -->
       <style>
       .phone{max-width:340px;margin:0 auto;background:#07090c;border:10px solid #1f1f22;border-radius:38px;padding:16px 14px 18px;position:relative;overflow:hidden;box-shadow:0 30px 60px -30px #000}
       .phone::before{content:"";display:block;width:80px;height:6px;border-radius:3px;background:#222;margin:-6px auto 12px}
@@ -540,7 +540,7 @@ td code{font-family:var(--mono);font-size:13px;color:var(--fire);font-weight:600
       #notif-btn{margin-top:10px;width:100%;min-height:40px;border-radius:12px;border:1px solid #334155;background:#0f141b;color:#cbd5e1;font:600 12.5px 'Inter',sans-serif;cursor:pointer}
       </style>
       <div class="panel">
-        <h3>Смартфон · Blynk қосымшасы <small>бұлттық панель</small></h3>
+        <h3>Смартфон  <small>бұлттық панель</small></h3>
         <div class="phone">
           <div class="ph-toast" id="toast"><i>!</i><div><b id="toast-t">Өрт қаупі!</b><span id="toast-m"></span></div></div>
           <div class="ph-top">FireGuard <small id="online"><i></i><span>офлайн</span></small></div>
@@ -722,9 +722,7 @@ if (flame >= 60) {
       <div class="card step"><div class="sn">7</div><h3>Сериялық монитор</h3><p><code>Serial.println(flame);</code> жолын қосып, мәндерді Serial Monitor терезесінен бақылаңыз.</p>
         <pre>Жалын:  10 % | Дабыл: өшулі
 Жалын:  70 % | Дабыл: ҚОСУЛЫ</pre></div>
-      <div class="card step"><div class="sn">8</div><h3>Бұлтқа қосу (қосымша)</h3><p>Толық жоба кодын көшіріп, Blynk.Console-да шаблон, V0–V4 пиндері және <code>fire_alarm</code> оқиғасын құрыңыз. Токенді тек өз кодыңызға жазыңыз, оны ешкімге көрсетпеңіз.</p>
-        <pre>#define BLYNK_AUTH_TOKEN "YOUR_TOKEN"
-Blynk.logEvent("fire_alarm");</pre></div>
+      <div class="card step"><div class="sn">8</div><h3>Бұлтқа қосу (қосымша)</div>
     </div>
 
     <h3 class="l-h3">Бағалау критерийлері</h3>
