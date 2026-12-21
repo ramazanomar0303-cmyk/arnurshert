@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ақылды өрт қауіпсіздігі жүйесі</title>
+<meta name="claude:search" content="Ақылды өрт қауіпсіздігі жүйесі туралы IoT жоба сайты: ESP32, жалын датчигі, зуммер мен LED, Blynk арқылы смартфонға хабарлама. Сайтта жұмыс принципі, компоненттер, қосылу схемасы, код және браузерде Arduino кодын орындайтын интерактивті симулятор бар. Қараңғы, от түсті дизайн.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7f2,#120807);--surface:light-dark(#fff,#1d0f0c);--surface2:light-dark(#fbebe2,#28150f);--ink:light-dark(#23110c,#fbeee8);--muted:light-dark(#6e5249,#c9aca2);--line:light-dark(#f0d8cc,#3b231c);--fire:#ff3b1f;--fire2:#ff7a1a;--amber:#ffc23d;--ok:#22c55e;--dark:#140806;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;--head:'Unbounded','Inter',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Inter',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);line-height:1.08;margin:0 0 .5em;font-weight:700}
+h2{font-size:clamp(28px,4vw,44px)}h3{font-size:18px;line-height:1.25}
+p{margin:0 0 1em}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:88px 0}
+.kicker{color:var(--fire);font-weight:600;font-size:15px;margin-bottom:10px;display:block}
+.lead{color:var(--muted);font-size:17px;max-width:68ch}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;border:1px solid transparent;font:600 15px 'Inter',sans-serif;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}.btn:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn-fire{background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;box-shadow:0 8px 28px -8px #ff3b1f99}
+.btn-ghost{background:transparent;border-color:currentColor}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+svg text{font-family:'Inter',sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){section{padding:64px 0}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<!-- ================= НАВИГАЦИЯ ================= -->
+<style>
+.nav{position:sticky;top:0;z-index:50;background:#140806e6;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff14;color:#fbeee8}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:700 15px var(--head);text-decoration:none;white-space:nowrap}
+.logo svg{flex:none}
+.nav .logo{flex:none}
+.nav .scroll{display:flex;gap:2px;margin-left:auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav .scroll::-webkit-scrollbar{display:none}
+.nav .scroll a{flex:none;padding:8px 10px;border-radius:999px;text-decoration:none;font-size:13.5px;color:#e6cfc6;white-space:nowrap}
+.nav .scroll a:hover,.nav .scroll a.on{background:#ffffff14;color:#fff}
+@media(max-width:860px){.nav .wrap{height:auto;flex-direction:column;align-items:stretch;gap:0;padding-top:10px}.nav .scroll{margin-left:0;padding:6px 0 8px}}
+</style>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b1f"/><stop offset="1" stop-color="#ffc23d"/></linearGradient></defs><path d="M16 2c1 6 8 8 8 16a8 8 0 0 1-16 0c0-4 2-6 3-8 1 3 3 4 3 4-1-5 0-9 2-12z" fill="url(#lg)"/></svg>
+      FireGuard IoT
+    </a>
+    <nav class="scroll" aria-label="Бөлімдер">
+      <a href="#home" data-t="Басты бет">Басты</a><a href="#how" data-t="Жұмыс принципі">Принцип</a><a href="#parts">Компоненттер</a><a href="#scheme">Схема</a><a href="#code">Код</a><a href="#wokwi" data-t="Wokwi жобасы">Wokwi</a><a href="#lab">Симулятор</a><a href="#tests">Тестілеу</a><a href="#lesson">Сабақ</a><a href="#quiz-sec">Тест</a><a href="#materials">Материалдар</a><a href="#team" data-t="Сайтты орындағандар">Орындағандар</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= БАСТЫ БЕТ ================= -->
+<style>
+.hero{background:radial-gradient(1000px 600px at 80% 70%,#ff3b1f38,transparent 60%),radial-gradient(700px 500px at 10% 0%,#ff7a1a1f,transparent 60%),var(--dark);color:#fbeee8;padding:56px 0 72px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,58px);margin:14px 0 20px}
+.hero h1 span{background:linear-gradient(90deg,#ff7a1a,#ffc23d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff1f;font-size:14px;color:#f3d9cf}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.hero p.lead{color:#e3c8be}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 30px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;border-top:1px solid #ffffff1c;padding-top:22px}
+.meta div{font-size:14px;color:#cfb1a6}.meta b{display:block;color:#fff;font-weight:600;font-size:15px}
+.hero-art{width:100%;height:auto;max-height:560px}
+.flick{transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite alternate}
+.flick2{transform-origin:50% 100%;animation:flick 1.1s ease-in-out infinite alternate-reverse}
+@keyframes flick{0%{transform:scale(1,1)}50%{transform:scale(1.04,.95)}100%{transform:scale(.96,1.07)}}
+.sig{stroke-dasharray:4 10;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.pulse{animation:pls 1.4s ease-in-out infinite}
+@keyframes pls{50%{opacity:.35}}
+.toast-in{animation:tin 3.6s ease-in-out infinite}
+@keyframes tin{0%,8%{transform:translateY(-14px);opacity:0}16%,84%{transform:none;opacity:1}100%{opacity:0}}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero-art{max-height:420px}}
+</style>
+<section class="hero" id="home">
+  <div class="wrap">
+    <div>
+      <span class="tag"><i></i>IoT жоба · ESP32 · Blynk</span>
+      <h1>Ақылды <span>өрт қауіпсіздігі</span> жүйесі</h1>
+      <p class="lead">Жалын датчигі отты бірнеше секундта сезеді. ESP32 адамның қатысуынсыз шешім қабылдап, зуммер мен қызыл LED арқылы дабыл қағады және Wi-Fi және Blynk бұлты арқылы иесінің смартфонына push-хабарлама жібереді. Үйде, мектепте немесе зертханада ешкім жоқ кезде де өрт назардан тыс қалмайды.</p>
+      <div class="actions">
+        <a class="btn btn-fire" href="#lab">Симуляторды іске қосу</a>
+        <a class="btn btn-ghost" href="#how">Қалай жұмыс істейді?</a>
+      </div>
+      <div class="meta">
+        <div>Авторлар<b id="m-authors"></b></div>
+        <div>Топ<b id="m-group"></b></div>
+        <div>Пән<b>Желілік технологиялар және заттар интернеті</b></div>
+      </div>
+    </div>
+    <svg class="hero-art" viewBox="0 0 520 540" role="img" aria-label="Жалын датчигі отты сезіп, смартфонға хабарлама жіберуі">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>
+        <linearGradient id="fl1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b1f"/><stop offset=".6" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffc23d"/></linearGradient>
+        <linearGradient id="fl2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#fff3c4"/></linearGradient>
+        <linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1712"/><stop offset="1" stop-color="#0d0605"/></linearGradient>
+      </defs>
+      <!-- от -->
+      <ellipse cx="125" cy="420" rx="118" ry="105" fill="url(#glow)"/>
+      <g class="flick"><path d="M120 250c14 40 70 62 70 130a70 70 0 0 1-140 0c0-34 18-52 26-70 8 24 22 34 22 34-6-40 4-70 22-94z" fill="url(#fl1)"/></g>
+      <g class="flick2"><path d="M122 340c8 22 36 32 36 66a36 36 0 0 1-72 0c0-18 10-28 14-36 6 14 12 18 12 18-2-22 2-34 10-48z" fill="url(#fl2)"/></g>
+      <rect x="40" y="452" width="160" height="14" rx="7" fill="#3a1d14"/>
+      <!-- датчик -->
+      <g transform="translate(64 120)">
+        <rect width="112" height="62" rx="10" fill="#1f3d8a"/>
+        <rect x="8" y="8" width="44" height="18" rx="3" fill="#0f2560"/>
+        <circle cx="86" cy="22" r="10" fill="#111"/><circle cx="86" cy="22" r="5" fill="#2b2b2b"/>
+        <circle cx="20" cy="46" r="4" fill="#ff3b1f" class="pulse"/>
+        <text x="30" y="50" font-size="10" fill="#cfe0ff">KY-026</text>
+        <rect x="80" y="62" width="4" height="22" fill="#c9c9c9"/><rect x="90" y="62" width="4" height="22" fill="#c9c9c9"/><rect x="70" y="62" width="4" height="22" fill="#c9c9c9"/>
+      </g>
+      <text x="64" y="108" font-size="13" fill="#e3c8be">Жалын датчигі</text>
+      <!-- сигнал -->
+      <path class="sig" d="M180 150 C 250 120, 300 140, 330 190" fill="none" stroke="#ffc23d" stroke-width="3" stroke-linecap="round"/>
+      <g transform="translate(232 96)" fill="none" stroke="#ffc23d" stroke-width="3" stroke-linecap="round" opacity=".9">
+        <path d="M0 18a24 24 0 0 1 34 0"/><path d="M7 25a14 14 0 0 1 20 0"/><circle cx="17" cy="32" r="2.5" fill="#ffc23d"/>
+      </g>
+      <!-- телефон -->
+      <g transform="translate(300 160) rotate(6)">
+        <rect width="200" height="360" rx="30" fill="url(#ph)" stroke="#4a2a20" stroke-width="2"/>
+        <rect x="10" y="12" width="180" height="336" rx="22" fill="#0b0f14"/>
+        <rect x="76" y="20" width="48" height="8" rx="4" fill="#222"/>
+        <text x="24" y="58" font-size="11" fill="#8aa0b5">Blynk · FireGuard</text>
+        <circle cx="172" cy="54" r="4" fill="#22c55e"/>
+        <g class="toast-in">
+          <rect x="18" y="70" width="164" height="58" rx="12" fill="#1e2530"/>
+          <circle cx="38" cy="99" r="12" fill="#ff3b1f"/>
+          <path d="M38 91v10M38 105v1" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <text x="58" y="94" font-size="11.5" font-weight="700" fill="#fff">Өрт қаупі!</text>
+          <text x="58" y="112" font-size="10" fill="#b6c2cf">Жалын деңгейі: 76%</text>
+        </g>
+        <path d="M45 238 A55 55 0 0 1 155 238" fill="none" stroke="#263241" stroke-width="12" stroke-linecap="round"/>
+        <path d="M45 238 A55 55 0 0 1 140 200" fill="none" stroke="#ff3b1f" stroke-width="12" stroke-linecap="round"/>
+        <text x="100" y="232" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">76%</text>
+        <text x="100" y="252" font-size="10" fill="#8aa0b5" text-anchor="middle">жалын деңгейі</text>
+        <rect x="30" y="276" width="140" height="40" rx="20" fill="#ff3b1f" class="pulse"/>
+        <text x="100" y="301" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">ДАБЫЛ</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ================= МӘСЕЛЕ / САНДАР ================= -->
+<style>
+.problem{background:linear-gradient(90deg,var(--fire),var(--fire2));color:#fff;padding:40px 0}
+.problem .wrap{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:24px;align-items:center}
+.problem p{margin:0;font-size:16px;line-height:1.5}
+.problem b{display:block;font:700 clamp(26px,3vw,36px) var(--head)}
+.problem span{font-size:14px;opacity:.92}
+@media(max-width:900px){.problem .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.problem p{grid-column:1/-1}}
+</style>
+<div class="problem" data-page="home">
+  <div class="wrap">
+    <p><strong>Шешілетін мәселе:</strong> өрт көбіне адам жоқ кезде басталады, ал кәдімгі түтін датчигі тек жергілікті дыбыс береді. Біздің жүйе қашықта жүрген адамға да хабар береді.</p>
+    <div><b>0,5 с</b><span>датчикті тексеру аралығы</span></div>
+    <div><b>2 режим</b><span>автоматты және қолмен</span></div>
+    <div><b>60 %</b><span>шекті мән, гистерезис 10 %</span></div>
+    <div><b>Push</b><span>смартфонға хабарлама (Blynk)</span></div>
+  </div>
+</div>
+
+<!-- ================= ЖҰМЫС ПРИНЦИПІ ================= -->
+<style>
+.arch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:40px 0 18px;position:relative}
+.node{text-align:center;position:relative;padding:0 6px}
+.node .ic{width:76px;height:76px;margin:0 auto 12px;border-radius:22px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px -18px #ff3b1f88;position:relative;z-index:2}
+.node .ic svg{width:38px;height:38px}
+.node b{display:block;font-size:15px}.node small{color:var(--muted);font-size:13px;line-height:1.35;display:block}
+.node:not(:last-child)::after{content:"";position:absolute;top:38px;left:calc(50% + 40px);right:calc(-50% + 40px);height:3px;background:repeating-linear-gradient(90deg,var(--fire) 0 8px,transparent 8px 16px);background-size:32px 3px;animation:flow 1s linear infinite;z-index:1}
+@keyframes flow{to{background-position:32px 0}}
+.down{display:flex;justify-content:flex-start;padding-left:calc(20% + 10%);margin-bottom:40px}
+.down .box{display:flex;align-items:center;gap:14px;background:var(--surface2);border:1px dashed var(--fire);border-radius:16px;padding:12px 18px;font-size:15px}
+.down .box svg{flex:none}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:36px 0}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.rule .n{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;display:grid;place-items:center;font:700 16px var(--head)}
+.rule p{margin:0;color:var(--muted);font-size:15px}
+.rule code{font-family:var(--mono);font-size:13px;background:var(--surface2);padding:1px 6px;border-radius:6px;color:var(--ink)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:40px}
+.mode{border-radius:20px;padding:26px;color:#fff}
+.mode.a{background:linear-gradient(135deg,#7a1405,#ff3b1f)}.mode.m{background:linear-gradient(135deg,#2b1712,#5a3427)}
+.mode h3{font-size:20px}.mode p{margin:0;opacity:.92;font-size:15px}
+.flow-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:center}
+.flow-wrap svg{width:100%;height:auto}
+@media(max-width:820px){.arch{grid-template-columns:minmax(0,1fr);gap:22px}.node{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;text-align:left;align-items:center}.node .ic{margin:0}.node:not(:last-child)::after{display:none}.down{padding-left:0}.rules,.modes,.flow-wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="how">
+  <div class="wrap">
+    <span class="kicker">Жұмыс принципі</span>
+    <h2>Жүйе қалай жұмыс істейді</h2>
+    <p class="lead">Деректер тізбек бойымен жүреді: датчик отты сезеді, ESP32 шешім қабылдайды, нәтиже бір мезетте зуммер мен LED-ке және Wi-Fi арқылы бұлт пен смартфонға барады.</p>
+
+    <div class="arch">
+      <div class="node"><div class="ic"><svg viewBox="0 0 40 40"><path d="M20 4c1 7 9 9 9 18a9 9 0 0 1-18 0c0-5 2-7 3-9 1 3 3 5 3 5-1-6 0-10 3-14z" fill="#ff3b1f"/></svg></div><div><b>Жалын датчигі</b><small>Инфрақызыл сәулені өлшейді, мәні 0–100 %</small></div></div>
+      <div class="node"><div class="ic"><svg viewBox="0 0 40 40"><rect x="9" y="9" width="22" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="15" y="15" width="10" height="10" fill="#ff7a1a"/><path d="M14 4v5M20 4v5M26 4v5M14 31v5M20 31v5M26 31v5M4 14h5M4 20h5M4 26h5M31 14h5M31 20h5M31 26h5" stroke="currentColor" stroke-width="2.5"/></svg></div><div><b>ESP32</b><small>Шекті мәнмен салыстырып, шешім қабылдайды</small></div></div>
+      <div class="node"><div class="ic"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 16a20 20 0 0 1 28 0"/><path d="M11 22a12 12 0 0 1 18 0"/><circle cx="20" cy="29" r="2.5" fill="#ff7a1a" stroke="none"/></svg></div><div><b>Wi-Fi</b><small>Деректер интернет арқылы жіберіледі</small></div></div>
+      <div class="node"><div class="ic"><svg viewBox="0 0 40 40"><path d="M12 30a7 7 0 0 1-1-14 10 10 0 0 1 19-2 8 8 0 0 1-1 16z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 18v8M16 22l4-4 4 4" stroke="#ff7a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div><div><b>Blynk бұлты</b><small>Мәндерді сақтайды, оқиғаны тіркейді</small></div></div>
+      <div class="node"><div class="ic"><svg viewBox="0 0 40 40"><rect x="12" y="4" width="16" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="26" cy="10" r="5" fill="#ff3b1f"/></svg></div><div><b>Смартфон</b><small>Push-хабарлама, график, қашықтан басқару</small></div></div>
+    </div>
+    <div class="down">
+      <div class="box"><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="9" cy="14" r="6" fill="#ff3b1f"/><path d="M18 9a7 7 0 0 1 0 10M22 6a11 11 0 0 1 0 16" stroke="#ff7a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><span><b>ESP32 → зуммер + қызыл LED</b> бір мезетте жергілікті дабыл қағады (зуммер 1 кГц, қызыл LED жанады, жасыл LED сөнеді)</span></div>
+    </div>
+
+    <h3 style="font-size:24px">«Ақылды» ережелер</h3>
+    <div class="rules">
+      <div class="card rule"><div class="n">1</div><div><h3>Шекті мән</h3><p>Жалын деңгейі шекті мәнге (әдепкі <code>60 %</code>) жетсе, жүйе өртті анықтайды: зуммер 1 кГц дыбыс шығарады, қызыл LED жанады, жасыл LED сөнеді.</p></div></div>
+      <div class="card rule"><div class="n">2</div><div><h3>Гистерезис</h3><p>Дабыл деңгей <code>шек − 10 %</code>-дан (әдепкі 50 %) төмен түскенде ғана өшеді. Сондықтан шекара маңында дабыл жиі қосылып-өшпейді.</p></div></div>
+      <div class="card rule"><div class="n">3</div><div><h3>Смартфонға хабарлама</h3><p>Өрт басталған сәтте Blynk арқылы <code>fire_alarm</code> оқиғасы жіберіледі. Бір өрт оқиғасына бір ғана хабарлама келеді: дабыл өшіп, қайта қосылғанда ғана жаңа хабарлама жіберіледі.</p></div></div>
+      <div class="card rule"><div class="n">4</div><div><h3>Түйме және қашықтан басқару</h3><p>Құрылғыдағы түйме (GPIO14) зуммерді үнсіз етеді, қызыл LED жана береді. Шекті мәнді смартфондағы жүгірткімен (<code>V4</code>, 10–90 %) өзгертуге болады.</p></div></div>
+    </div>
+
+    <div class="modes">
+      <div class="mode a"><h3>Автоматты режим</h3><p>Шешімді датчик мәні бойынша жүйенің өзі қабылдайды. Адамның қатысуы қажет емес. Әдепкі режим.</p></div>
+      <div class="mode m"><h3>Қолмен режим</h3><p>Режим ауыстырғышы (<code>V2</code>) қосылғанда дабылды смартфондағы батырма (<code>V3</code>) басқарады: жүйені тексеруге, оқу жаттығуына ыңғайлы.</p></div>
+    </div>
+
+    <div class="flow-wrap">
+      <div>
+        <h3 style="font-size:24px">Жұмыс алгоритмі</h3>
+        <p class="lead">Блок-схема әр 500 мс сайын қайталанатын <code style="font-family:var(--mono)">checkFire()</code> функциясын көрсетеді. Ал <code style="font-family:var(--mono)">loop()</code> осы аралықта түймені тексеріп, зуммер мен LED-терді басқарады.</p>
+      </div>
+      <svg viewBox="0 0 720 560" role="img" aria-label="Жұмыс алгоритмінің блок-схемасы">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7a1a"/></marker></defs>
+        <g fill="none" stroke="#ff7a1a" stroke-width="2" marker-end="url(#ar)">
+          <path d="M360 52V76"/><path d="M360 118V146"/>
+          <path d="M440 186H500"/><path d="M360 226V246"/>
+          <path d="M440 286H500"/><path d="M280 286H230"/>
+          <path d="M600 306V346"/><path d="M600 210V250"/>
+          <path d="M600 394V440H452"/><path d="M130 314V460H268"/>
+          <path d="M360 482V510H40V97H268"/>
+        </g>
+        <g font-size="15" text-anchor="middle" fill="currentColor">
+          <rect x="300" y="12" width="120" height="40" rx="20" fill="#ff3b1f"/><text x="360" y="37" fill="#fff" font-weight="700">Бастау</text>
+          <rect x="270" y="76" width="180" height="42" rx="10" fill="var(--surface2)" stroke="var(--line)"/><text x="360" y="102">analogRead → жалын</text>
+          <path d="M360 146L440 186L360 226L280 186Z" fill="var(--surface)" stroke="#ff7a1a" stroke-width="2"/><text x="360" y="191">Режим АВТО?</text>
+          <path d="M360 246L440 286L360 326L280 286Z" fill="var(--surface)" stroke="#ff7a1a" stroke-width="2"/><text x="360" y="291" font-size="14">Жалын &gt; шек?</text>
+          <rect x="500" y="164" width="200" height="46" rx="10" fill="var(--surface2)" stroke="var(--line)"/><text x="600" y="192" font-size="14">Шешімді V3 батырмасы</text>
+          <rect x="500" y="252" width="200" height="54" rx="10" fill="#ff3b1f"/><text x="600" y="276" fill="#fff" font-size="14" font-weight="600">ДАБЫЛ: зуммер +</text><text x="600" y="295" fill="#fff" font-size="14" font-weight="600">қызыл LED</text>
+          <rect x="500" y="346" width="200" height="48" rx="10" fill="#ffc23d"/><text x="600" y="375" fill="#2a120b" font-size="14" font-weight="600">Push-хабарлама</text>
+          <rect x="30" y="258" width="200" height="56" rx="10" fill="var(--surface2)" stroke="var(--line)"/><text x="130" y="282" font-size="13.5">&lt; шек − 10 % болса:</text><text x="130" y="301" font-size="13.5">қалыпты, жасыл LED</text>
+          <rect x="268" y="440" width="184" height="42" rx="10" fill="var(--surface2)" stroke="var(--line)"/><text x="360" y="466" font-size="14">Blynk: V0, V1 жіберу</text>
+          <text x="470" y="178" font-size="13" fill="var(--muted)">Жоқ</text><text x="378" y="240" font-size="13" fill="var(--muted)">Иә</text>
+          <text x="470" y="278" font-size="13" fill="var(--muted)">Иә</text><text x="255" y="278" font-size="13" fill="var(--muted)">Жоқ</text>
+          <text x="200" y="528" font-size="13" fill="var(--muted)">500 мс кейін қайталау</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= КОМПОНЕНТТЕР ================= -->
+<style>
+#parts{background:var(--surface2)}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:36px}
+.part{display:flex;flex-direction:column;gap:10px}
+.part .pi{width:56px;height:56px;border-radius:16px;background:var(--surface2);display:grid;place-items:center}
+.part .pi svg{width:32px;height:32px}
+.part .role{display:inline-block;align-self:flex-start;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:#ff3b1f1f;color:var(--fire)}
+.part p{margin:0;color:var(--muted);font-size:15px}
+.part ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+</style>
+<section id="parts">
+  <div class="wrap">
+    <span class="kicker">Компоненттер</span>
+    <h2>Жүйе неден тұрады</h2>
+    <p class="lead">Талап бойынша жобада бір датчик және атқарушы құрылғылар (зуммер мен LED), ESP32 микроконтроллері және Blynk бұлттық платформасы бар.</p>
+    <div class="parts" id="parts-grid"></div>
+  </div>
+</section>
+
+<!-- ================= СХЕМА ================= -->
+<style>
+.scheme-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:32px;align-items:start}
+.scheme-card{padding:16px;background:#0f0a09;border-color:#2c1a15}
+.scheme-card svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--muted);font-weight:600}
+td code{font-family:var(--mono);font-size:13px;color:var(--fire);font-weight:600}
+.note{display:flex;gap:12px;background:#ffc23d22;border:1px solid #ffc23d66;border-radius:14px;padding:14px 16px;font-size:14.5px;margin-top:16px}
+.note svg{flex:none;margin-top:2px}
+#wokwi-shot{display:none;margin-top:16px}#wokwi-shot img{width:100%;border-radius:14px;border:1px solid var(--line)}
+@media(max-width:900px){.scheme-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="scheme">
+  <div class="wrap">
+    <span class="kicker">Қосылу схемасы</span>
+    <h2>Түйреуіштер және сымдар</h2>
+    <p class="lead">Схема біздің Wokwi жобамыз бойынша салынды: потенциометр (жалын датчигі), зуммер және 220 Ом резистор арқылы қосылған қызыл LED. Жасыл LED (GPIO27) мен түйме (GPIO14) кодта қарастырылған, схемада үзік сызықпен көрсетілген.</p>
+    <div class="scheme-grid">
+      <div>
+        <div class="card scheme-card">
+          <svg viewBox="0 0 900 470" role="img" aria-label="ESP32 қосылу схемасы">
+            <g font-size="13" fill="#e8d6cf">
+              <!-- ESP32 -->
+              <rect x="350" y="50" width="200" height="370" rx="14" fill="#1b2a1f" stroke="#3d5a44" stroke-width="2"/>
+              <rect x="395" y="70" width="110" height="70" rx="6" fill="#c8c8c8"/><text x="450" y="111" text-anchor="middle" fill="#333" font-weight="700">ESP32</text>
+              <text x="450" y="400" text-anchor="middle" fill="#9fc2a8" font-size="12">DevKit C v4</text>
+              <g fill="#ffd27a"><circle cx="350" cy="170" r="5"/><circle cx="350" cy="205" r="5"/><circle cx="350" cy="240" r="5"/><circle cx="350" cy="350" r="5"/>
+              <circle cx="550" cy="160" r="5"/><circle cx="550" cy="230" r="5"/><circle cx="550" cy="300" r="5"/><circle cx="550" cy="370" r="5"/></g>
+              <text x="362" y="174">3V3</text><text x="362" y="209">GND</text><text x="362" y="244">GPIO34</text><text x="362" y="354">GPIO14</text>
+              <text x="538" y="164" text-anchor="end">GPIO25</text><text x="538" y="234" text-anchor="end">GPIO26</text><text x="538" y="304" text-anchor="end">GPIO27</text><text x="538" y="374" text-anchor="end">GND</text>
+              <!-- Жалын датчигі -->
+              <rect x="40" y="145" width="170" height="130" rx="12" fill="#1f3d8a"/>
+              <circle cx="82" cy="200" r="24" fill="#2b2b2b" stroke="#888" stroke-width="2"/><path d="M82 200L98 184" stroke="#ffc23d" stroke-width="4" stroke-linecap="round"/>
+              <text x="52" y="248" fill="#fff" font-weight="700">Потенциометр</text><text x="52" y="266" fill="#cfe0ff" font-size="12">(жалын датчигі)</text>
+              <text x="198" y="174" text-anchor="end" fill="#cfe0ff">VCC</text><text x="198" y="209" text-anchor="end" fill="#cfe0ff">GND</text><text x="198" y="244" text-anchor="end" fill="#cfe0ff">SIG</text>
+              <!-- Түйме -->
+              <g opacity=".55"><rect x="70" y="330" width="110" height="50" rx="10" fill="#2a2f3a" stroke="#888" stroke-dasharray="5 4"/><circle cx="125" cy="355" r="14" fill="#3b82f6"/>
+              <text x="125" y="402" text-anchor="middle">Түйме (кодта)</text></g>
+              <!-- Зуммер -->
+              <circle cx="740" cy="110" r="38" fill="#111" stroke="#444" stroke-width="2"/><circle cx="740" cy="110" r="8" fill="#333"/><text x="740" y="170" text-anchor="middle">Зуммер</text>
+              <!-- LED + резистор -->
+              <rect x="640" y="222" width="60" height="16" rx="6" fill="#d9b77a"/><text x="670" y="214" text-anchor="middle" font-size="11">220 Ом</text>
+              <circle cx="760" cy="230" r="16" fill="#ff3b1f"/><text x="760" y="268" text-anchor="middle">Қызыл LED</text>
+              <g opacity=".55"><rect x="640" y="292" width="60" height="16" rx="6" fill="#d9b77a"/><text x="670" y="284" text-anchor="middle" font-size="11">220 Ом</text>
+              <circle cx="760" cy="300" r="16" fill="#22c55e" stroke="#ccc" stroke-dasharray="4 3"/><text x="760" y="338" text-anchor="middle">Жасыл LED (кодта)</text></g>
+              <text x="860" y="450" text-anchor="middle" fill="#9a8a85">GND</text>
+            </g>
+            <g fill="none" stroke-width="3" stroke-linecap="round">
+              <path d="M210 170H350" stroke="#ef4444"/>
+              <path d="M210 205H350" stroke="#777"/>
+              <path d="M210 240H350" stroke="#f59e0b"/>
+              <path d="M180 355H260V350H350" stroke="#3b82f6" stroke-dasharray="7 6" opacity=".55"/>
+              <path d="M70 355H50V420H300V205" stroke="#777" stroke-dasharray="7 6" opacity=".55"/>
+              <path d="M550 160H640V110H702" stroke="#a855f7"/>
+              <path d="M550 230H640" stroke="#ef4444"/><path d="M700 230H744" stroke="#ef4444"/>
+              <path d="M550 300H640" stroke="#22c55e" stroke-dasharray="7 6" opacity=".55"/><path d="M700 300H744" stroke="#22c55e" stroke-dasharray="7 6" opacity=".55"/>
+              <path d="M778 110H860V440" stroke="#777"/><path d="M776 230H860" stroke="#777"/><path d="M776 300H860" stroke="#777" stroke-dasharray="7 6" opacity=".55"/>
+              <path d="M550 370H860" stroke="#777"/>
+            </g>
+          </svg>
+        </div>
+        <div id="wokwi-shot"><img alt="Wokwi ортасындағы схеманың скриншоты"></div>
+      </div>
+      <div>
+        <div class="card" style="padding:8px 12px">
+          <table class="stack">
+            <thead><tr><th>Компонент</th><th>Шығыс</th><th>ESP32</th></tr></thead>
+            <tbody id="pin-table"></tbody>
+          </table>
+        </div>
+        <p style="font-size:13.5px;color:var(--muted);margin:10px 4px 0">* Жасыл LED пен түйме кодта қарастырылған. Wokwi схемасына оларды кейін қосуға болады, ал сайттағы симуляторда олар қазірдің өзінде жұмыс істейді.</p>
+        <div class="note"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#ffc23d"/><path d="M10 5v6M10 14v1" stroke="#2a120b" stroke-width="2.2" stroke-linecap="round"/></svg><div><b>Wokwi-де жалын датчигі жоқ.</b> Сондықтан ол потенциометрмен модельденеді: тұтқаны бұрау жалынның күшеюіне сәйкес келеді. ESP32 <code style="font-family:var(--mono)">analogRead(34)</code> мәнін (0–4095) <code style="font-family:var(--mono)">map()</code> арқылы 0–100 %-ға айналдырады.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= КОД ================= -->
+<style>
+#code{background:var(--surface2)}
+.code-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:32px 0 12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--mono);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.code-actions{display:flex;gap:8px;flex-wrap:wrap}
+.code-actions .btn{min-height:40px;padding:8px 16px;font-size:14px}
+.btn-dark{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.codebox{background:#100a09;color:#eadbd5;border-radius:18px;border:1px solid #2c1a15;max-height:560px;overflow:auto}
+.codebox pre{margin:0;padding:20px 22px;font:13.5px/1.65 var(--mono);tab-size:2}
+.tok-c{color:#7f8c8d;font-style:italic}.tok-s{color:#9ee493}.tok-n{color:#ffb86b}.tok-k{color:#ff7a8a}.tok-t{color:#7cc7ff}.tok-f{color:#ffd56b}.tok-p{color:#c792ea}.tok-x{color:#ff9e64}
+.copied{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
+</style>
+<section id="code">
+  <div class="wrap">
+    <span class="kicker">Бағдарлама коды</span>
+    <h2>Код және Wokwi жобасы</h2>
+    <p class="lead">Бұл – біздің Wokwi жобамыздың түпнұсқа коды (wokwi.com/projects/484013671350345729). Код ESP32 үшін Arduino тілінде жазылған, әр бөлігіне түсініктеме берілген. Blynk токені жарияланбайды: оның орнына <code style="font-family:var(--mono)">YOUR_AUTH_TOKEN</code> тұр.</p>
+    <div class="code-head">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-f="ino">sketch.ino</button>
+        <button role="tab" aria-selected="false" data-f="diagram">diagram.json</button>
+        <button role="tab" aria-selected="false" data-f="libs">libraries.txt</button>
+      </div>
+      <div class="code-actions">
+        <button class="btn btn-dark" id="copy-code">Көшіру</button>
+        <button class="btn btn-dark" id="dl-code">Жүктеп алу</button>
+        <a class="btn btn-fire" id="wokwi-link" href="https://wokwi.com/projects/new/esp32" target="_blank" rel="noopener">Wokwi-де ашу</a>
+      </div>
+    </div>
+    <div class="codebox"><pre id="code-view"></pre></div>
+  </div>
+</section>
+
+<!-- ================= СИМУЛЯТОР (ЗЕРТХАНА) ================= -->
+<style>
+#lab{background:var(--dark);color:#f3e4de}
+#lab .lead{color:#cdb0a5}
+.lab-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:28px 0 16px}
+.lab-bar select,.lab-bar button{min-height:44px;border-radius:12px;border:1px solid #3a231c;background:#1f110d;color:#f3e4de;font:600 14px 'Inter',sans-serif;padding:8px 14px;cursor:pointer}
+.lab-bar select{font-size:16px}
+#run{background:linear-gradient(135deg,var(--fire),var(--fire2));border:0;color:#fff;padding:8px 22px}
+#run.stop{background:#3a231c}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#cdb0a5;margin-left:auto}
+.status i{width:10px;height:10px;border-radius:50%;background:#6b5149}
+.status.on i{background:var(--ok);box-shadow:0 0 10px var(--ok)}.status.err i{background:var(--fire)}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.panel{background:#1a0e0b;border:1px solid #33201a;border-radius:20px;padding:18px}
+.panel h3{font-size:15px;font-family:'Inter',sans-serif;font-weight:700;margin:0 0 12px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel h3 small{font-weight:500;color:#a8887d;font-size:12.5px}
+.lab-col{display:flex;flex-direction:column;gap:16px}.lab-col .panel:last-child{flex:1}
+@media(max-width:1000px){.lab-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="lab">
+  <div class="wrap">
+    <span class="kicker">Интерактивті симулятор</span>
+    <h2>Arduino зертханасы</h2>
+    <p class="lead">Мұнда сайтқа кіріктірілген интерпретатор нақты Arduino кодын браузерде орындайды. Жалын деңгейін, шекті мәнді және режимді өзгертіңіз: зуммер, LED, график, смартфон панелі мен сериялық монитор бірден жауап береді. Кодты өзгертіп, «Іске қосу» батырмасын басыңыз.</p>
+
+    <div class="lab-bar">
+      <button id="run">Іске қосу</button>
+      <select id="examples" aria-label="Мысал бағдарламалар">
+        <option value="main">Өрт дабылы жүйесі (жоба коды)</option>
+        <option value="threshold">Қарапайым шекті мән</option>
+        <option value="blink">Blink: LED жыпылықтату</option>
+        <option value="button">Түйме + LED</option>
+        <option value="sensor">Датчикті оқу (Serial)</option>
+        <option value="siren">Сирена (tone)</option>
+      </select>
+      <button id="reset-code">Кодты қалпына келтіру</button>
+      <button id="sound" aria-pressed="true">Дыбыс: қосулы</button>
+      <span class="status" id="status"><i></i><span>Тоқтатылған</span></span>
+    </div>
+
+    <div class="lab-grid">
+      <div class="lab-col">
+      <!-- Құрылғы -->
+      <style>
+      .device{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:stretch}
+      .sensor{background:radial-gradient(120% 80% at 50% 100%,#2b120b,#140906);border:1px solid #3a231c;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+      .flame-stage{height:150px;display:grid;place-items:end center;position:relative}
+      .flame-stage svg{height:140px;width:auto;transform-origin:50% 100%;transition:transform .25s,opacity .25s;filter:drop-shadow(0 0 18px #ff5a1f)}
+      .flame-val{position:absolute;top:0;right:0;font:700 22px var(--mono);color:#fff}
+      .flame-val small{display:block;font:500 11px 'Inter',sans-serif;color:#a8887d;text-align:right}
+      input[type=range]{width:100%;accent-color:var(--fire);height:32px}
+      .presets{display:flex;gap:6px;flex-wrap:wrap}
+      .presets button{flex:1;min-height:40px;border-radius:10px;border:1px solid #3a231c;background:#24130e;color:#f3e4de;font:600 13px 'Inter',sans-serif;cursor:pointer;padding:6px 8px}
+      .presets button:hover{border-color:var(--fire)}
+      .board{background:linear-gradient(160deg,#173023,#0e1f16);border:1px solid #2f5a40;border-radius:16px;padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:relative}
+      .board::before{content:"ESP32";position:absolute;top:10px;right:14px;font:700 12px var(--mono);color:#7fb393;letter-spacing:.5px}
+      .dev{background:#0b1710;border:1px solid #2a4a37;border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px;min-height:76px}
+      .dev small{display:block;color:#7fb393;font:500 12px var(--mono)}
+      .dev b{display:block;color:#fff;font-size:14px}
+      .led{width:30px;height:30px;border-radius:50%;flex:none;background:#3a1a14;border:2px solid #00000055;transition:background .08s,box-shadow .08s}
+      .led.g{background:#12321e}
+      .led.on{background:#ff3b1f;box-shadow:0 0 18px 4px #ff3b1fcc}
+      .led.g.on{background:#2df07a;box-shadow:0 0 18px 4px #22c55ecc}
+      .led.b{background:#1a2a44}.led.b.on{background:#5aa9ff;box-shadow:0 0 14px 3px #5aa9ffcc}
+      .buzz{width:34px;height:34px;flex:none;position:relative}
+      .buzz .core{position:absolute;inset:4px;border-radius:50%;background:#111;border:3px solid #333}
+      .buzz .w{position:absolute;inset:-4px;border-radius:50%;border:2px solid #ffc23d;opacity:0}
+      .buzz.on .w{animation:wave .6s ease-out infinite}.buzz.on .w:nth-child(3){animation-delay:.3s}
+      @keyframes wave{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+      .pbtn{width:46px;height:46px;border-radius:12px;flex:none;border:0;background:#2a2f3a;display:grid;place-items:center;cursor:pointer;touch-action:none}
+      .pbtn span{width:26px;height:26px;border-radius:50%;background:#3b82f6;box-shadow:0 4px 0 #1d4ed8;transition:transform .05s,box-shadow .05s}
+      .pbtn.down span{transform:translateY(3px);box-shadow:0 1px 0 #1d4ed8}
+      .pins{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+      .pins span{font:600 12px var(--mono);padding:4px 8px;border-radius:8px;background:#0b1710;border:1px solid #2a4a37;color:#7fb393}
+      .pins span.h{color:#0b1710;background:#7fe3a4;border-color:#7fe3a4}
+      @media(max-width:640px){.device{grid-template-columns:minmax(0,1fr)}}
+      </style>
+      <div class="panel">
+        <h3>Виртуалды құрылғы <small>потенциометр 34 · зуммер 25 · LED 26/27 · түйме 14</small></h3>
+        <div class="device">
+          <div class="sensor">
+            <div class="flame-stage">
+              <div class="flame-val"><span id="flame-num">0 %</span><small id="flame-ao">analogRead(34) = 0</small></div>
+              <svg id="flame-svg" viewBox="0 0 80 110" aria-hidden="true"><path d="M40 4c4 20 30 30 30 62a30 30 0 0 1-60 0c0-16 8-24 12-32 3 10 9 15 9 15-3-18 2-32 9-45z" fill="url(#fl1)"/><path d="M41 50c3 10 16 15 16 30a16 16 0 0 1-32 0c0-8 4-12 6-16 3 6 6 8 6 8-1-10 1-16 4-22z" fill="url(#fl2)"/></svg>
+            </div>
+            <label for="flame" style="font-size:13.5px;color:#cdb0a5">Потенциометр – жалын датчигі (0 = от жоқ, 4095 = күшті жалын)</label>
+            <input type="range" id="flame" min="0" max="4095" step="1" value="0">
+            <div class="presets">
+              <button data-v="0">От жоқ</button><button data-v="1638">Шырақ 40 %</button><button data-v="3276">Өрт! 80 %</button>
+            </div>
+          </div>
+          <div class="board">
+            <div class="dev"><div class="led" id="led26"></div><div><small>GPIO26</small><b>Қызыл LED</b></div></div>
+            <div class="dev"><div class="led g" id="led27"></div><div><small>GPIO27</small><b>Жасыл LED</b></div></div>
+            <div class="dev"><div class="buzz" id="buzz"><div class="core"></div><div class="w"></div><div class="w"></div></div><div><small>GPIO25</small><b id="buzz-txt">Зуммер</b></div></div>
+            <div class="dev"><button class="pbtn" id="pbtn" aria-label="Түйме (GPIO14), басып тұрыңыз"><span></span></button><div><small>GPIO14</small><b>Түйме</b></div></div>
+            <div class="dev" style="grid-column:1/-1;min-height:52px"><div class="led b" id="led2" style="width:18px;height:18px"></div><div><small>GPIO2 · LED_BUILTIN</small></div></div>
+            <div class="pins" id="pins" aria-label="Пин күйлері"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- График -->
+      <style>
+      #chart{width:100%;height:220px;display:block}
+      .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#cdb0a5}
+      .legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+      </style>
+      <div class="panel">
+        <h3>Нақты уақыттағы график <span class="legend"><span><i style="background:#ff7a1a"></i>жалын деңгейі</span><span><i style="background:#ffc23d"></i>шекті мән</span><span><i style="background:#ff3b1f55;height:10px"></i>дабыл</span></span></h3>
+        <canvas id="chart"></canvas>
+      </div>
+      </div>
+
+      <!-- Смартфон (Blynk) -->
+      <style>
+      .phone{max-width:340px;margin:0 auto;background:#07090c;border:10px solid #1f1f22;border-radius:38px;padding:16px 14px 18px;position:relative;overflow:hidden;box-shadow:0 30px 60px -30px #000}
+      .phone::before{content:"";display:block;width:80px;height:6px;border-radius:3px;background:#222;margin:-6px auto 12px}
+      .ph-top{display:flex;align-items:center;justify-content:space-between;color:#e6edf3;font-size:14px;font-weight:700;margin-bottom:12px}
+      .ph-top small{font-weight:500;color:#8aa0b5;display:flex;align-items:center;gap:6px}
+      .ph-top small i{width:8px;height:8px;border-radius:50%;background:#6b7280}.ph-top small.on i{background:#22c55e}
+      .w-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .wdg{background:#121820;border-radius:14px;padding:10px 12px;color:#e6edf3}
+      .wdg label,.wdg .lbl{display:block;font-size:11.5px;color:#8aa0b5;margin-bottom:4px}
+      .wdg.full{grid-column:1/-1}
+      .gauge svg{width:100%;height:auto;display:block}
+      .alarm-led{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+      .alarm-led i{width:26px;height:26px;border-radius:50%;background:#1f2937;flex:none}
+      .alarm-led.on i{background:#ff3b1f;box-shadow:0 0 16px #ff3b1f}
+      .sw{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}
+      .sw input{appearance:none;width:46px;height:26px;border-radius:13px;background:#374151;position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
+      .sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+      .sw input:checked{background:#ff3b1f}.sw input:checked::after{transform:translateX(20px)}
+      #mini{width:100%;height:70px;display:block}
+      .ph-toast{position:absolute;top:26px;left:10px;right:10px;background:#1e2530f2;border:1px solid #334155;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;color:#fff;transform:translateY(-140%);transition:transform .35s;z-index:3}
+      .ph-toast.show{transform:none}
+      .ph-toast i{width:30px;height:30px;border-radius:50%;background:#ff3b1f;flex:none;display:grid;place-items:center;font:700 16px 'Inter';font-style:normal}
+      .ph-toast.sms i{background:#22c55e}
+      .events.sms li b{color:#4ade80}
+      .ph-toast b{display:block;font-size:13px}.ph-toast span{font-size:12px;color:#b6c2cf}
+      .events{list-style:none;margin:0;padding:0;font-size:12px;color:#b6c2cf;max-height:92px;overflow:auto}
+      .events li{padding:4px 0;border-bottom:1px solid #1f2937}.events li b{color:#ff8a70}
+      #notif-btn{margin-top:10px;width:100%;min-height:40px;border-radius:12px;border:1px solid #334155;background:#0f141b;color:#cbd5e1;font:600 12.5px 'Inter',sans-serif;cursor:pointer}
+      </style>
+      <div class="panel">
+        <h3>Смартфон · Blynk қосымшасы <small>бұлттық панель</small></h3>
+        <div class="phone">
+          <div class="ph-toast" id="toast"><i>!</i><div><b id="toast-t">Өрт қаупі!</b><span id="toast-m"></span></div></div>
+          <div class="ph-top">FireGuard <small id="online"><i></i><span>офлайн</span></small></div>
+          <div class="w-grid">
+            <div class="wdg gauge"><span class="lbl">V0 · Жалын</span>
+              <svg viewBox="0 0 120 70"><path d="M12 62A48 48 0 0 1 108 62" fill="none" stroke="#263241" stroke-width="10" stroke-linecap="round"/><path id="g-arc" d="M12 62A48 48 0 0 1 108 62" fill="none" stroke="#ff7a1a" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><text id="g-val" x="60" y="58" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">—</text></svg>
+            </div>
+            <div class="wdg"><span class="lbl">V1 · Дабыл күйі</span><div class="alarm-led" id="v3"><i></i><span>Қалыпты</span></div></div>
+            <div class="wdg full"><span class="lbl">V0 · График</span><canvas id="mini"></canvas></div>
+            <div class="wdg full"><div class="sw"><span id="v1-txt">V2 · Режим: АВТО</span><input type="checkbox" id="v1" aria-label="Режим ауыстырғыш (қосулы = Қолмен)"></div></div>
+            <div class="wdg full"><div class="sw"><span>V3 · Қолмен дабыл</span><input type="checkbox" id="v2" aria-label="Қолмен дабыл"></div></div>
+            <div class="wdg full"><label for="v4">V4 · Шекті мән: <b id="v4-txt" style="color:#fff">60</b> %</label><input type="range" id="v4" min="10" max="90" step="1" value="60"></div>
+            <div class="wdg full" style="display:none"><span class="lbl">SMS · Хабарламалар</span><ul class="events sms" id="sms-list"><li>Әзірге SMS жоқ</li></ul></div>
+            <div class="wdg full"><span class="lbl">Оқиғалар (push-хабарламалар)</span><ul class="events" id="events"><li>Әзірге оқиға жоқ</li></ul></div>
+          </div>
+          <button id="notif-btn">Браузер хабарламаларын қосу</button>
+        </div>
+      </div>
+
+      <!-- Редактор -->
+      <style>
+      .editor{display:grid;grid-template-columns:auto minmax(0,1fr);background:#100a09;border:1px solid #2c1a15;border-radius:14px;height:460px;overflow:hidden;font:13.5px/1.6 var(--mono)}
+      .gutter{padding:14px 8px 14px 12px;color:#5c4741;text-align:right;user-select:none;overflow:hidden;white-space:pre;background:#0c0707}
+      .ed-wrap{position:relative;overflow:hidden}
+      .ed-wrap pre,.ed-wrap textarea{position:absolute;inset:0;margin:0;padding:14px;font:inherit;white-space:pre;tab-size:2;overflow:auto;border:0}
+      .ed-wrap pre{pointer-events:none;color:#eadbd5}
+      .ed-wrap textarea{background:transparent;color:transparent;caret-color:#ffc23d;resize:none;outline:none;font-size:16px;font-size:13.5px}
+      .ed-wrap textarea::selection{background:#ff7a1a55;color:transparent}
+      .err{display:none;margin-top:10px;background:#3b0d07;border:1px solid #ff3b1f;color:#ffd0c4;border-radius:12px;padding:10px 12px;font:13px/1.5 var(--mono);white-space:pre-wrap}
+      .hint{font-size:12.5px;color:#a8887d;margin-top:8px}
+      </style>
+      <div class="panel">
+        <h3>Код редакторы <small>Ctrl + Enter — іске қосу</small></h3>
+        <div class="editor"><div class="gutter" id="gutter">1</div><div class="ed-wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Arduino коды"></textarea></div></div>
+        <div class="err" id="err"></div>
+        <p class="hint">Қолдау көрсетілетін функциялар: pinMode, digitalWrite/Read, analogRead/Write, tone, noTone, delay, millis, map, Serial (print, println, printf), Blynk (virtualWrite, logEvent, BLYNK_WRITE), BlynkTimer.</p>
+      </div>
+
+      <!-- Сериялық монитор -->
+      <style>
+      .serial{background:#050303;border:1px solid #2c1a15;border-radius:14px;height:420px;overflow:auto;padding:12px 14px;font:12.5px/1.55 var(--mono);color:#c8f7d0;white-space:pre-wrap;word-break:break-word}
+      .ser-in{display:flex;gap:8px;margin-top:10px}
+      .ser-in input{flex:1;min-height:40px;border-radius:10px;border:1px solid #3a231c;background:#140906;color:#f3e4de;padding:6px 12px;font:16px var(--mono)}
+      .ser-in button,.panel h3 button{min-height:40px;border-radius:10px;border:1px solid #3a231c;background:#24130e;color:#f3e4de;font:600 13px 'Inter',sans-serif;padding:6px 12px;cursor:pointer}
+      .panel h3 button{min-height:32px}
+      </style>
+      <div class="panel">
+        <h3>Сериялық монитор <button id="clear-ser">Тазарту</button></h3>
+        <div class="serial" id="serial" role="log" aria-live="off"></div>
+        <form class="ser-in" id="ser-form"><input id="ser-input" placeholder="Мәтін жіберу…" aria-label="Сериялық портқа мәтін"><button>Жіберу</button></form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ТЕСТІЛЕУ ================= -->
+<style>
+.tests{margin-top:32px;padding:8px 12px}
+.ok-pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#22c55e22;color:#15803d;font-weight:600;font-size:13px}
+.bad-pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#ff3b1f22;color:var(--fire);font-weight:600;font-size:13px}
+.wait-pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--surface2);color:var(--muted);font-weight:600;font-size:13px}
+.run-pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffc23d33;color:#a16207;font-weight:600;font-size:13px}
+.t-bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:28px}
+.t-sum{font-weight:600;color:var(--muted)}
+.t-live{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:20px 0 0}
+.t-live div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.t-live small{display:block;font-size:12.5px;color:var(--muted)}
+.t-live b{font:700 17px var(--mono)}
+#test-table tr.cur{background:#ffc23d1a}
+#test-table td:nth-child(4){font-family:var(--mono);font-size:13.5px}
+:root[data-theme=dark] .ok-pill{color:#4ade80}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ok-pill{color:#4ade80}}
+</style>
+<section id="tests">
+  <div class="wrap">
+    <span class="kicker">Жүйені тестілеу</span>
+    <h2>Тестілеу осы сайттың ішінде</h2>
+    <p class="lead">«Тестілеуді бастау» батырмасын басыңыз. Сайт жоба кодын симуляторда іске қосып, 9 сценарийді өзі орындайды: датчик мәнін, режимді, шекті мәнді өзгертеді және түймені басады. Әр тесттің нақты нәтижесі өлшеніп, кестеге жазылады. Шекті мән 60 %, гистерезис 10 %.</p>
+    <div class="t-bar">
+      <button class="btn btn-fire" id="t-run" type="button">Тестілеуді бастау</button>
+      <span class="t-sum" id="t-sum" aria-live="polite">Тестілеу әлі басталған жоқ</span>
+    </div>
+    <div class="t-live" id="t-live" aria-label="Құрылғының ағымдағы күйі">
+      <div><small>Жалын (GPIO34)</small><b id="tl-f">–</b></div>
+      <div><small>Шекті мән (V4)</small><b id="tl-t">–</b></div>
+      <div><small>Режим (V2)</small><b id="tl-m">–</b></div>
+      <div><small>Қызыл LED</small><b id="tl-r">–</b></div>
+      <div><small>Жасыл LED</small><b id="tl-g">–</b></div>
+      <div><small>Зуммер</small><b id="tl-b">–</b></div>
+      <div><small>Дабыл (V1)</small><b id="tl-a">–</b></div>
+      <div><small>Хабарламалар</small><b id="tl-n">–</b></div>
+    </div>
+    <div class="card tests scroll">
+      <table class="stack">
+        <thead><tr><th>№</th><th>Кіріс мәні / әрекет</th><th>Күтілетін нәтиже</th><th>Нақты нәтиже</th><th>Қорытынды</th></tr></thead>
+        <tbody id="test-table"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ОҚУ МАТЕРИАЛЫ ================= -->
+<style>
+#lesson{background:var(--surface2)}
+.lesson-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:28px 0 36px}
+.lesson-meta div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--muted)}
+.lesson-meta b{display:block;color:var(--ink);font-size:16px;margin-top:4px}
+.goals{margin:0 0 40px;padding-left:20px;color:var(--muted)}
+.goals li{margin-bottom:6px}
+.l-h3{font-size:24px;margin:44px 0 16px}
+.plan{padding:8px 12px}
+.plan td:first-child{font-weight:700;white-space:nowrap}
+.plan .time{display:inline-block;font:600 12.5px var(--mono);color:var(--fire);background:#ff3b1f1a;padding:2px 8px;border-radius:8px;margin-top:4px}
+.guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.step{display:flex;flex-direction:column;gap:10px}
+.step .sn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 16px var(--head);background:linear-gradient(135deg,var(--fire),var(--fire2))}
+.step p{margin:0;font-size:15px;color:var(--muted)}
+.step code{font-family:var(--mono);font-size:12.5px;background:var(--surface2);padding:1px 6px;border-radius:6px;color:var(--ink)}
+.step .mini{background:#100a09;border-radius:12px;padding:10px;margin-top:auto}
+.step .mini svg{width:100%;height:auto;display:block}
+.step pre{margin:0;background:#100a09;color:#eadbd5;border-radius:12px;padding:10px 12px;font:12px/1.5 var(--mono);margin-top:auto}
+.crit{padding:8px 12px}
+</style>
+<section id="lesson">
+  <div class="wrap">
+    <span class="kicker">Оқу материалы</span>
+    <h2>Мектеп оқушыларына арналған сабақ</h2>
+    <p class="lead">Жоба негізінде 8–9-сынып оқушыларына арналған 45 минуттық сабақ әзірленді. Сабақта оқушылар IoT ұғымымен танысады, Wokwi-де өрт дабылының схемасын жинап, кодын жазады және білімін тестпен тексереді.</p>
+    <div class="lesson-meta">
+      <div>Сабақ тақырыбы<b>Ақылды өрт дабылы: датчик, шешім, хабарлама</b></div>
+      <div>Сынып / жас<b>8–9-сынып, 14–15 жас</b></div>
+      <div>Ұзақтығы<b>45 минут</b></div>
+      <div>Қажетті құралдар<b>Компьютер, браузер, wokwi.com, жоба сайты</b></div>
+    </div>
+    <h3 style="font-size:20px">Оқу мақсаттары. Сабақ соңында оқушы:</h3>
+    <ul class="goals">
+      <li>заттар интернеті ұғымын және IoT жүйесінің 4 қабатын түсіндіреді;</li>
+      <li>жалын датчигі, зуммер және LED-ті ESP32-ге қосады;</li>
+      <li>шекті мән мен шартты (if-else) қолданып, дабыл бағдарламасын жазады;</li>
+      <li>гистерезистің не үшін қажет екенін мысалмен түсіндіреді.</li>
+    </ul>
+
+    <h3 class="l-h3">45 минуттық сабақ жоспары</h3>
+    <div class="card plan scroll">
+      <table class="stack">
+        <thead><tr><th>Кезең</th><th>Мұғалім әрекеті</th><th>Оқушы әрекеті</th><th>Ресурс</th></tr></thead>
+        <tbody>
+          <tr><td>Мотивация<br><span class="time">0–5 мин</span></td><td>ТЖМ статистикасын көрсетіп, «Үйде ешкім жоқта өрт шықса, оны кім біледі?» деп сұрайды</td><td>Болжам айтады, мәселені анықтайды</td><td>Сайттың басты беті</td></tr>
+          <tr><td>Теория<br><span class="time">5–15 мин</span></td><td>IoT-тың 4 қабатын, жалын датчигінің, зуммер мен LED-тің жұмысын түсіндіреді</td><td>Деректер тізбегінің сызбасын дәптерге салады</td><td>«Жұмыс принципі», «Компоненттер» бөлімдері</td></tr>
+          <tr><td>Практика<br><span class="time">15–35 мин</span></td><td>Жұптық жұмысты ұйымдастырады, қадамдық нұсқаулық береді, кеңес айтады</td><td>Wokwi-де схема жинайды, кодты іске қосады, симуляторда шекті мәнді өзгертеді</td><td>Нұсқаулық, wokwi.com, симулятор</td></tr>
+          <tr><td>Бағалау<br><span class="time">35–40 мин</span></td><td>Тестті ұйымдастырады, жауап кілтімен тексереді</td><td>10 сұрақтық тестке жауап береді</td><td>Осы беттегі тест</td></tr>
+          <tr><td>Рефлексия<br><span class="time">40–45 мин</span></td><td>«Не үйрендім? Не қиын болды? Қайда қолданамын?» сұрақтарын қояды, үй тапсырмасын береді</td><td>Пікір білдіреді, өз жұмысын бағалайды</td><td>Үй тапсырмасы</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="l-h3">Wokwi-де қадамдық нұсқаулық (оқушыға)</h3>
+    <div class="guide">
+      <div class="card step"><div class="sn">1</div><h3>Жоба ашу</h3><p><b>wokwi.com</b> сайтына кіріп, <b>ESP32</b> таңдаңыз да, жаңа жоба ашыңыз (New Project).</p>
+        <div class="mini"><svg viewBox="0 0 240 90"><rect x="70" y="10" width="100" height="70" rx="8" fill="#1b2a1f" stroke="#3d5a44" stroke-width="2"/><rect x="92" y="22" width="56" height="30" rx="4" fill="#c8c8c8"/><text x="120" y="42" font-size="12" text-anchor="middle" fill="#333" font-weight="700">ESP32</text><text x="120" y="70" font-size="10" text-anchor="middle" fill="#9fc2a8">New Project</text></svg></div></div>
+      <div class="card step"><div class="sn">2</div><h3>Компоненттер қосу</h3><p><b>+</b> батырмасымен қосыңыз: Potentiometer (жалын датчигінің орнына), Buzzer, LED, Resistor (220 Ом). Қаласаңыз, жасыл LED пен Pushbutton қосыңыз.</p>
+        <div class="mini"><svg viewBox="0 0 240 90"><circle cx="35" cy="45" r="20" fill="#333" stroke="#777" stroke-width="2"/><path d="M35 45 L48 32" stroke="#ffc23d" stroke-width="3"/><circle cx="95" cy="45" r="18" fill="#111" stroke="#444" stroke-width="2"/><circle cx="145" cy="38" r="10" fill="#ff3b1f"/><circle cx="175" cy="38" r="10" fill="#22c55e"/><rect x="138" y="56" width="44" height="8" rx="3" fill="#d9b77a"/><rect x="200" y="30" width="30" height="30" rx="6" fill="#2a2f3a"/><circle cx="215" cy="45" r="8" fill="#3b82f6"/></svg></div></div>
+      <div class="card step"><div class="sn">3</div><h3>Сымдарды жалғау</h3><p>Потенциометр SIG → <code>GPIO34</code>, VCC → <code>3V3</code>, зуммер → <code>GPIO25</code>, қызыл LED → <code>GPIO26</code>, жасыл LED → <code>GPIO27</code>, түйме → <code>GPIO14</code>. Барлық минус шығысы → <code>GND</code>.</p>
+        <div class="mini"><svg viewBox="0 0 240 90"><rect x="95" y="8" width="60" height="74" rx="6" fill="#1b2a1f" stroke="#3d5a44"/><g stroke-width="3" fill="none"><path d="M20 25H95" stroke="#f59e0b"/><path d="M155 20H225" stroke="#a855f7"/><path d="M155 40H225" stroke="#ef4444"/><path d="M155 60H225" stroke="#22c55e"/><path d="M20 65H95" stroke="#3b82f6"/></g><g font-size="9" fill="#e8d6cf"><text x="22" y="20">GPIO34</text><text x="190" y="16">25</text><text x="190" y="36">26</text><text x="190" y="56">27</text><text x="22" y="60">GPIO14</text></g></svg></div></div>
+      <div class="card step"><div class="sn">4</div><h3>Жылдам жол</h3><p>Схеманы қолмен жинамай-ақ, сайттағы <b>«Код»</b> бөлімінен <code>diagram.json</code> мәтінін көшіріп, Wokwi-дегі сол файлдың орнына қойсаңыз болады.</p>
+        <pre>{ "type": "wokwi-potentiometer",
+  "id": "pot1" }, ...</pre></div>
+      <div class="card step"><div class="sn">5</div><h3>Алғашқы код</h3><p><code>sketch.ino</code> файлына Blynk-сіз қарапайым нұсқаны жазыңыз:</p>
+        <pre>int flame = map(analogRead(34), 0, 4095, 0, 100);
+if (flame >= 60) {
+  digitalWrite(26, HIGH);
+  tone(25, 1000);
+} else {
+  digitalWrite(26, LOW);
+  noTone(25);
+}</pre></div>
+      <div class="card step"><div class="sn">6</div><h3>Іске қосу</h3><p>▶ (Start simulation) батырмасын басыңыз. Потенциометрді бұраңыз: жалын деңгейі 60 %-ға жеткенде зуммер дыбыстап, қызыл LED жануы керек.</p>
+        <div class="mini"><svg viewBox="0 0 240 90"><circle cx="40" cy="45" r="24" fill="#22c55e"/><path d="M33 33l18 12-18 12z" fill="#fff"/><text x="80" y="40" font-size="12" fill="#e8d6cf">жалын 70 % → ДАБЫЛ</text><text x="80" y="60" font-size="12" fill="#ff7a8a">ДАБЫЛ!</text></svg></div></div>
+      <div class="card step"><div class="sn">7</div><h3>Сериялық монитор</h3><p><code>Serial.println(flame);</code> жолын қосып, мәндерді Serial Monitor терезесінен бақылаңыз.</p>
+        <pre>Жалын:  10 % | Дабыл: өшулі
+Жалын:  70 % | Дабыл: ҚОСУЛЫ</pre></div>
+      <div class="card step"><div class="sn">8</div><h3>Бұлтқа қосу (қосымша)</h3><p>Толық жоба кодын көшіріп, Blynk.Console-да шаблон, V0–V4 пиндері және <code>fire_alarm</code> оқиғасын құрыңыз. Токенді тек өз кодыңызға жазыңыз, оны ешкімге көрсетпеңіз.</p>
+        <pre>#define BLYNK_AUTH_TOKEN "YOUR_TOKEN"
+Blynk.logEvent("fire_alarm");</pre></div>
+    </div>
+
+    <h3 class="l-h3">Бағалау критерийлері</h3>
+    <div class="card crit scroll">
+      <table class="stack">
+        <thead><tr><th>Критерий</th><th>Дескриптор</th><th>Балл</th></tr></thead>
+        <tbody>
+          <tr><td>Схема</td><td>Датчик, зуммер, LED мен түйме дұрыс түйреуіштерге қосылған, LED резистор арқылы жалғанған</td><td>3</td></tr>
+          <tr><td>Код</td><td>pinMode, analogRead және if-else шарты дұрыс жазылған, бағдарлама іске қосылады</td><td>3</td></tr>
+          <tr><td>«Ақылды» логика</td><td>Жүйе 60 %-дан жоғары дабыл қосады, 50 %-дан төмен түскенде өшіреді</td><td>2</td></tr>
+          <tr><td>Түсіндіру</td><td>IoT қабаттарын және жүйенің жұмысын өз сөзімен түсіндіреді</td><td>2</td></tr>
+          <tr><td><b>Барлығы</b></td><td>Практикалық жұмыс (10 балл) + тест (10 балл)</td><td><b>20</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ТЕСТ ================= -->
+<style>
+.quiz{display:grid;gap:14px;margin-top:28px}
+.q{padding:22px 24px}
+.q h3{font-size:17px;font-family:'Inter',sans-serif;line-height:1.45;margin-bottom:14px}
+.q h3 span{color:var(--fire);margin-right:6px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;font-size:15px}
+.opt:hover{border-color:var(--fire)}
+.opt input{width:18px;height:18px;accent-color:var(--fire);flex:none;margin:0}
+.opt b{font-family:var(--mono);color:var(--muted);font-size:13px}
+.q.right{border-color:#22c55e}.q.wrong{border-color:var(--fire)}
+.q .mark{display:none;margin-top:10px;font-size:14px;font-weight:600}
+.q.right .mark{display:block;color:#16a34a}.q.wrong .mark{display:block;color:var(--fire)}
+.opt.key{background:#22c55e26;border-color:#22c55e}
+.quiz-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+.score{font:700 20px var(--head)}
+#key-box{display:none;margin-top:24px;padding:8px 12px}
+#key-box.show{display:block}
+#key-box td:last-child{font-size:14px;color:var(--muted)}
+</style>
+<section id="quiz-sec">
+  <div class="wrap">
+    <span class="kicker">Білімді тексеру</span>
+    <h2>Тест: 10 сұрақ</h2>
+    <p class="lead">Әр сұраққа бір жауап таңдаңыз. «Нәтижені тексеру» батырмасы тек ұпайыңызды көрсетеді. Дұрыс жауаптар тек соңындағы «Жауап кілті» батырмасы басылғанда ашылады.</p>
+    <form class="quiz" id="quiz"></form>
+    <div class="quiz-bar">
+      <button class="btn btn-fire" id="quiz-check" type="button">Нәтижені тексеру</button>
+      <button class="btn btn-dark" id="quiz-reset" type="button">Қайта бастау</button>
+      <span class="score" id="quiz-score" aria-live="polite"></span>
+    </div>
+    <div class="quiz-bar" style="margin-top:36px;border-top:1px solid var(--line);padding-top:24px">
+      <button class="btn btn-ghost" id="key-btn" type="button" aria-expanded="false" style="color:var(--fire)">Жауап кілті</button>
+    </div>
+    <div class="card" id="key-box">
+      <table class="stack">
+        <thead><tr><th>№</th><th>Дұрыс жауап</th><th>Түсініктеме</th></tr></thead>
+        <tbody id="key-table"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= МАТЕРИАЛДАР + БЕЙНЕСАБАҚ ================= -->
+<style>
+#materials{background:var(--surface2)}
+.mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:32px 0 48px}
+.mat{display:flex;flex-direction:column;gap:12px}
+.mat .doc{width:52px;height:64px;border-radius:8px;background:linear-gradient(160deg,var(--fire),var(--fire2));position:relative;color:#fff;font:700 12px var(--mono);display:grid;place-items:end center;padding-bottom:8px}
+.mat .doc::before{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 14px 14px 0;border-color:transparent var(--surface2) #ffffff66 transparent}
+.mat p{color:var(--muted);font-size:15px;margin:0;flex:1}
+.mat .btn{align-self:flex-start}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+.video{aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a160d,#140806);display:grid;place-items:center;color:#f3e4de;border:1px solid var(--line)}
+.video iframe{width:100%;height:100%;border:0}
+.video .ph{text-align:center;padding:20px}
+.video .ph svg{width:84px;height:84px}
+@media(max-width:820px){.mats{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="materials">
+  <div class="wrap">
+    <span class="kicker">Оқу материалдары</span>
+    <h2>Есеп, оқу материалы және бейнесабақ</h2>
+    <p class="lead">Жобаның барлық құжаттары мектеп оқушыларына (7–11 сынып) арналған сабақпен бірге осында жиналған.</p>
+    <div class="mats" id="mats"></div>
+    <h3 id="video" style="font-size:24px">Бейнесабақ</h3>
+    <div class="video" id="video-box"></div>
+  </div>
+</section>
+
+<!-- ================= WOKWI ЖОБАСЫ ================= -->
+<style>
+.wk{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.wk-frame{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#1a1a1a;aspect-ratio:16/10;position:relative}
+.wk-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.wk-side{display:grid;gap:14px}
+.wk-side .card{padding:20px}
+.wk-side h3{font-size:18px;margin:0 0 8px}
+.wk-side p{margin:0;color:var(--muted);font-size:14.5px}
+.wk-files{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.wk-files li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface2);border-radius:12px;padding:8px 12px;font:500 14px var(--mono)}
+.wk-files button{border:0;background:none;color:var(--fire);font:600 13px var(--body);cursor:pointer}
+@media(max-width:900px){.wk{grid-template-columns:minmax(0,1fr)}.wk-frame{aspect-ratio:4/5}}
+</style>
+<section id="wokwi">
+  <div class="wrap">
+    <span class="kicker">Wokwi жобасы</span>
+    <h2>Біздің Wokwi-дегі жоба</h2>
+    <p class="lead">Төменде біздің Wokwi-де жасаған «Fire Safety System – ESP32» жобамыз сайттың ішінде ашылады. ▶ батырмасын басып, потенциометрді бұраңыз: жалын деңгейі 60 %-ға жеткенде зуммер мен қызыл LED іске қосылады.</p>
+    <div class="wk">
+      <div class="wk-frame"><div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#bbb;padding:24px;font-size:15px">Wokwi жобасы жүктелуде…<br>Ашылмаса, «Wokwi-де толық экранда ашу» батырмасын басыңыз.</div><iframe id="wk-iframe" title="Wokwi: Fire Safety System – ESP32" loading="lazy" allow="fullscreen; autoplay" data-src=""></iframe></div>
+      <div class="wk-side">
+        <div class="card">
+          <h3>Жоба сілтемесі</h3>
+          <p id="wk-url" style="font-family:var(--mono);word-break:break-all"></p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+            <a class="btn btn-fire" id="wk-open" target="_blank" rel="noopener">Wokwi-де толық экранда ашу</a>
+            <a class="btn btn-ghost" href="#lab">Сайттағы симулятор</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Жоба файлдары</h3>
+          <p>Wokwi жобасындағы файлдардың түпнұсқасы. Көшіріп немесе жүктеп алуға болады.</p>
+          <ul class="wk-files">
+            <li>sketch.ino <span><button data-wf="main" data-act="copy">Көшіру</button> · <button data-wf="main" data-act="dl">Жүктеу</button></span></li>
+            <li>diagram.json <span><button data-wf="diagram" data-act="copy">Көшіру</button> · <button data-wf="diagram" data-act="dl">Жүктеу</button></span></li>
+            <li>libraries.txt <span><button data-wf="libs" data-act="copy">Көшіру</button> · <button data-wf="libs" data-act="dl">Жүктеу</button></span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Терезе ашылмаса</h3>
+          <p>Wokwi кейбір браузерлерде басқа сайттың ішінде ашылуға рұқсат бермеуі мүмкін. Онда «Wokwi-де толық экранда ашу» батырмасын басыңыз немесе дәл осы кодты сайттағы «Симулятор» бөлімінде іске қосыңыз.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= САЙТТЫ ОРЫНДАҒАНДАР ================= -->
+<style>
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:30px}
+.member{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px 20px;text-align:center;box-shadow:0 18px 40px -30px #ff3b1f88}
+.member .av{width:84px;height:84px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;font:700 28px var(--head)}
+.member b{display:block;font:700 18px var(--head)}
+.member small{display:block;color:var(--muted);font-size:14px;margin-top:6px;line-height:1.4}
+.team-info{margin-top:26px;color:var(--muted);font-size:15px}
+@media(max-width:900px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.team{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="team">
+  <div class="wrap">
+    <span class="kicker">Сайтты орындағандар</span>
+    <h2>Жобаны орындаған топ</h2>
+    <div class="team" id="team-grid"></div>
+    <p class="team-info" id="team-info"></p>
+  </div>
+</section>
+
+<!-- Беттер арасындағы көшу -->
+<style>
+.pager{padding:0 0 70px}
+.pager .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:26px}
+.pager a{display:inline-flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 18px;min-width:200px}
+.pager a small{color:var(--muted);font-size:12.5px}
+.pager a b{font:700 16px var(--head)}
+.pager a.nx{text-align:right;margin-left:auto}
+.pager a:hover{border-color:var(--fire)}
+[data-page][hidden]{display:none!important}
+.nav .scroll a.on{color:var(--fire)}
+</style>
+<div class="pager" id="pager"><div class="wrap"><a id="pg-prev" class="pv"><small>← Алдыңғы</small><b></b></a><a id="pg-next" class="nx"><small>Келесі →</small><b></b></a></div></div>
+
+<style>
+footer{background:var(--dark);color:#cdb0a5;padding:40px 0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+footer b{color:#fff;font-family:var(--head)}
+</style>
+<footer>
+  <div class="wrap">
+    <div><b>FireGuard IoT</b> · Ақылды өрт қауіпсіздігі жүйесі</div>
+    <div>Абай атындағы ҚазҰПУ · Ақпараттық технологиялар және жасанды интеллект факультеті · 2026</div>
+    <div style="flex-basis:100%;font-size:13px">Қолданылған құралдар: Wokwi, Arduino IDE, Blynk IoT, HTML/CSS/JavaScript, Google AI Studio. Сайтты әзірлеуде ЖИ құралдары қолданылды.</div>
+  </div>
+</footer>
+
+<!-- Жоба коды мен мысалдар -->
+<script type="text/plain" id="src-main">
+/*
+ * Өрт қауіпсіздігі жүйесі (Fire Safety System) — ESP32 + Blynk IoT
+ * Датчик: жалын датчигі (Wokwi-де потенциометрмен модельденеді, 0–100 %)
+ * Атқарушы құрылғылар: зуммер + қызыл LED (дабыл), жасыл LED (қалыпты күй)
+ * Бұлт: Blynk IoT — көрсеткіш, график, режим, шекті мән, смартфонға push-хабарлама
+ *
+ * Blynk виртуалды пиндері:
+ *   V0 – жалын деңгейі (%)            -> Gauge + Chart
+ *   V1 – дабыл күйі (0/1)             -> LED виджеті
+ *   V2 – режим (0 = Авто, 1 = Қолмен)  -> Switch
+ *   V3 – қолмен дабыл (0/1)            -> Button (Switch mode)
+ *   V4 – шекті мән (%)                 -> Slider 10–90
+ */
+
+// ---- Blynk баптаулары (өз мәндеріңізді қойыңыз, сайтта/бейнеде жасырыңыз!) ----
+#define BLYNK_TEMPLATE_ID   "TMPLxxxxxxxx"
+#define BLYNK_TEMPLATE_NAME "Fire Safety System"
+#define BLYNK_AUTH_TOKEN    "YOUR_AUTH_TOKEN"
+#define BLYNK_PRINT Serial
+
+#include <WiFi.h>
+#include <WiFiClient.h>
+#include <BlynkSimpleEsp32.h>
+
+// Wokwi-дің виртуалды Wi-Fi желісі (құпиясөзсіз)
+char ssid[] = "Wokwi-GUEST";
+char pass[] = "";
+
+// ---- Түйреуіштер ----
+const int FLAME_PIN     = 34;  // жалын датчигі (потенциометр SIG)
+const int BUZZER_PIN    = 25;  // зуммер
+const int RED_LED_PIN   = 26;  // дабыл шамы
+const int GREEN_LED_PIN = 27;  // қалыпты күй шамы
+const int RESET_BTN_PIN = 14;  // жергілікті "дабылды өшіру" түймесі
+
+// ---- Логика параметрлері ----
+int  flameThreshold = 60;      // дабыл қосылатын шек, %
+const int HYSTERESIS = 10;     // дабыл (шек - 10) %-дан төмен болғанда ғана сөнеді
+bool manualMode   = false;     // false = Авто, true = Қолмен
+bool manualAlarm  = false;     // қолмен режимдегі дабыл командасы
+bool alarmActive  = false;     // қазіргі дабыл күйі
+bool notified     = false;     // бір өрт оқиғасына бір хабарлама
+bool silenced     = false;     // түймемен уақытша үнсіз
+int  flameLevel   = 0;
+
+BlynkTimer timer;
+
+// ---- Blynk-тен келетін командалар ----
+BLYNK_CONNECTED() {
+  Blynk.syncVirtual(V2, V3, V4);       // қосылғанда қосымшадағы мәндерді алу
+}
+BLYNK_WRITE(V2) { manualMode = param.asInt(); Serial.println(manualMode ? "Режим: ҚОЛМЕН" : "Режим: АВТО"); }
+BLYNK_WRITE(V3) { manualAlarm = param.asInt(); }
+BLYNK_WRITE(V4) { flameThreshold = param.asInt(); Serial.printf("Жаңа шек: %d %%\n", flameThreshold); }
+
+// ---- Дабыл шығыстарын басқару ----
+void setOutputs(bool on) {
+  digitalWrite(RED_LED_PIN, on);
+  digitalWrite(GREEN_LED_PIN, !on);
+  if (on && !silenced) tone(BUZZER_PIN, 1000);   // 1 кГц дыбыс
+  else                 noTone(BUZZER_PIN);
+}
+
+// ---- Негізгі тексеру (әр 500 мс) ----
+void checkFlame() {
+  int raw = analogRead(FLAME_PIN);             // 0..4095
+  flameLevel = map(raw, 0, 4095, 0, 100);      // % ке айналдыру
+
+  if (manualMode) {
+    alarmActive = manualAlarm;                 // қолмен режим: бұлттан басқару
+  } else {
+    // Авто режим: шекті мән + гистерезис
+    if (!alarmActive && flameLevel >= flameThreshold)               alarmActive = true;
+    else if (alarmActive && flameLevel < flameThreshold - HYSTERESIS) alarmActive = false;
+  }
+
+  if (!alarmActive) { notified = false; silenced = false; }
+
+  // Смартфонға хабарлама (тек бір рет, авто режимде)
+  if (alarmActive && !notified && !manualMode) {
+    Blynk.logEvent("fire_alarm", String("ӨРТ! Жалын деңгейі: ") + flameLevel + "%");
+    notified = true;
+  }
+
+  setOutputs(alarmActive);
+  Blynk.virtualWrite(V0, flameLevel);
+  Blynk.virtualWrite(V1, alarmActive ? 255 : 0);   // LED виджеті үшін 0/255
+
+  Serial.printf("Жалын: %3d %% | Шек: %d %% | Режим: %s | Дабыл: %s\n",
+                flameLevel, flameThreshold, manualMode ? "Қолмен" : "Авто",
+                alarmActive ? "ҚОСУЛЫ" : "өшулі");
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(RED_LED_PIN, OUTPUT);
+  pinMode(GREEN_LED_PIN, OUTPUT);
+  pinMode(RESET_BTN_PIN, INPUT_PULLUP);
+  setOutputs(false);
+
+  // Wi-Fi + Blynk-ке қосылу (бұғаттамайтын тәсіл: Blynk жоқ болса да дабыл жұмыс істейді)
+  WiFi.begin(ssid, pass);
+  Blynk.config(BLYNK_AUTH_TOKEN);
+  Serial.print("Wi-Fi-ге қосылуда");
+  for (int i = 0; i < 20 && WiFi.status() != WL_CONNECTED; i++) { delay(500); Serial.print("."); }
+  Serial.println(WiFi.status() == WL_CONNECTED ? " қосылды!" : " қосылмады");
+  if (WiFi.status() == WL_CONNECTED) Blynk.connect(3000);
+
+  timer.setInterval(500L, checkFlame);
+  // Әр 10 секунд сайын байланысты тексеріп, үзілсе қайта қосылу
+  timer.setInterval(10000L, []() {
+    if (WiFi.status() == WL_CONNECTED && !Blynk.connected()) Blynk.connect(2000);
+  });
+}
+
+void loop() {
+  if (Blynk.connected()) Blynk.run();
+  timer.run();
+  // Жергілікті түйме: дабыл дыбысын уақытша өшіру (шам жана береді)
+  if (digitalRead(RESET_BTN_PIN) == LOW && alarmActive) {
+    silenced = true;
+    noTone(BUZZER_PIN);
+    Serial.println("Дабыл дыбысы түймемен өшірілді");
+    delay(200);
+  }
+}</script>
+<script type="text/plain" id="src-threshold">
+// Қарапайым шекті мән: жалын > 2000 болса – дабыл
+const int FLAME_PIN  = 34;
+const int BUZZER_PIN = 25;
+const int RED_LED    = 26;
+const int GREEN_LED  = 27;
+int threshold = 2000;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(RED_LED, OUTPUT);
+  pinMode(GREEN_LED, OUTPUT);
+}
+
+void loop() {
+  int flame = analogRead(FLAME_PIN);   // потенциометр: 0..4095
+  if (flame > threshold) {
+    digitalWrite(RED_LED, HIGH);
+    digitalWrite(GREEN_LED, LOW);
+    tone(BUZZER_PIN, 2000);
+    Serial.println("ӨРТ! Дабыл қосылды");
+  } else {
+    digitalWrite(RED_LED, LOW);
+    digitalWrite(GREEN_LED, HIGH);
+    noTone(BUZZER_PIN);
+    Serial.println("Қалыпты");
+  }
+  delay(300);
+}
+</script>
+<script type="text/plain" id="src-blink">
+// LED жыпылықтату (Blink) – ең қарапайым бағдарлама
+const int LED_PIN = 26;   // қызыл LED
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  Serial.begin(115200);
+  Serial.println("Blink басталды");
+}
+
+void loop() {
+  digitalWrite(LED_PIN, HIGH);   // LED қосу
+  Serial.println("LED: ҚОСУЛЫ");
+  delay(500);
+  digitalWrite(LED_PIN, LOW);    // LED өшіру
+  Serial.println("LED: ӨШУЛІ");
+  delay(500);
+}
+</script>
+<script type="text/plain" id="src-button">
+// Түйме басылғанда жасыл LED жанады
+const int BUTTON_PIN = 14;
+const int GREEN_LED  = 27;
+
+void setup() {
+  pinMode(BUTTON_PIN, INPUT_PULLUP);  // ішкі тартқыш резистор
+  pinMode(GREEN_LED, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  int state = digitalRead(BUTTON_PIN);
+  if (state == LOW) {            // басылғанда LOW болады
+    digitalWrite(GREEN_LED, HIGH);
+  } else {
+    digitalWrite(GREEN_LED, LOW);
+  }
+  delay(20);
+}
+</script>
+<script type="text/plain" id="src-sensor">
+// Жалын датчигін оқып, пайызбен Serial-ға шығару
+const int FLAME_PIN = 34;
+
+void setup() {
+  Serial.begin(115200);
+  Serial.println("Датчик мәндері:");
+}
+
+void loop() {
+  int value = analogRead(FLAME_PIN);   // потенциометр: 0..4095
+  int percent = map(value, 0, 4095, 0, 100);   // 0..100 %
+  Serial.printf("Мән: %4d  |  Қарқындылық: %3d%%\n", value, percent);
+
+  // Шкала салу
+  String bar = "";
+  for (int i = 0; i < percent / 5; i++) {
+    bar += "█";
+  }
+  Serial.println(bar);
+  delay(400);
+}
+</script>
+<script type="text/plain" id="src-siren">
+// Сирена: зуммер жиілігі біртіндеп өзгереді, қызыл LED жыпылықтайды
+const int BUZZER_PIN = 25;
+const int RED_LED    = 26;
+
+void setup() {
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(RED_LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(RED_LED, HIGH);
+  for (int f = 800; f <= 2000; f += 40) {   // дыбыс жоғарылайды
+    tone(BUZZER_PIN, f);
+    delay(10);
+  }
+  digitalWrite(RED_LED, LOW);
+  for (int f = 2000; f >= 800; f -= 40) {   // дыбыс төмендейді
+    tone(BUZZER_PIN, f);
+    delay(10);
+  }
+}
+</script>
+<script type="text/plain" id="src-diagram">
+{
+  "version": 1,
+  "author": "Symbat Maksatkizi",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-led", "id": "led1", "top": 44.4, "left": 157.4, "attrs": { "color": "red" } },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": -74.4,
+      "left": 184.2,
+      "attrs": { "volume": "0.1" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 119.45,
+      "left": 133,
+      "rotate": 180,
+      "attrs": { "value": "220" }
+    },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": -30.1, "left": -163.4, "attrs": {} }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "pot1:SIG", "esp:34", "green", [ "v0" ] ],
+    [ "bz1:1", "esp:GND.2", "green", [ "v0" ] ],
+    [ "bz1:2", "esp:25", "green", [ "v220.8", "h-259.6", "v-115.2" ] ],
+    [ "led1:A", "r1:1", "green", [ "v0" ] ],
+    [ "r1:2", "esp:26", "green", [ "v96", "h-152.4", "v-105.6" ] ],
+    [ "led1:C", "esp:GND.3", "green", [ "v0" ] ],
+    [ "pot1:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "pot1:VCC", "esp:3V3", "red", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}</script>
+<script type="text/plain" id="src-libs">
+# Wokwi Library List
+# See https://docs.wokwi.com/guides/libraries
+
+Blynk
+</script>
+
+<script>
+/* =====================================================================
+ *  Arduino → JavaScript интерпретаторы (браузерде орындау үшін)
+ *  C/Arduino кодын JS-ке аударып (транспайл), виртуалды платамен іске қосады.
+ * ===================================================================== */
+const ArduinoSim = (() => {
+  const TYPES =
+    'unsigned\\s+long\\s+long|unsigned\\s+long|unsigned\\s+int|unsigned\\s+char|unsigned\\s+short|' +
+    'long\\s+long|long\\s+int|signed\\s+char|unsigned|void|int|float|double|bool|boolean|long|byte|' +
+    'String|char|uint8_t|uint16_t|uint32_t|uint64_t|int8_t|int16_t|int32_t|int64_t|size_t|word|short';
+  const INT_TYPES = /^(unsigned|long|int|byte|uint|int\d|size_t|word|short|signed)/;
+
+  /* --- Пікірлер мен жолдарды бүркемелеу --- */
+  function mask(src) {
+    const strs = [];
+    let out = '', i = 0;
+    const n = src.length;
+    while (i < n) {
+      const c = src[i], d = src[i + 1];
+      if (c === '/' && d === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+      if (c === '/' && d === '*') {
+        i += 2;
+        while (i < n && !(src[i] === '*' && src[i + 1] === '/')) { if (src[i] === '\n') out += '\n'; i++; }
+        i += 2; continue;
+      }
+      if (c === '"' || c === "'") {
+        let j = i + 1;
+        while (j < n && src[j] !== c) { if (src[j] === '\\') j++; if (src[j] === '\n') break; j++; }
+        strs.push(src.slice(i, j + 1));
+        out += '__S' + (strs.length - 1) + '__';
+        i = j + 1; continue;
+      }
+      out += c; i++;
+    }
+    return { code: out, strs };
+  }
+
+  /* --- Өрнектің соңын табу (; , немесе жабылатын жақша) --- */
+  function exprEnd(s, i) {
+    let depth = 0;
+    for (; i < s.length; i++) {
+      const c = s[i];
+      if (c === '(' || c === '[' || c === '{') depth++;
+      else if (c === ')' || c === ']' || c === '}') { if (depth === 0) return i; depth--; }
+      else if ((c === ';' || c === ',') && depth === 0) return i;
+    }
+    return s.length;
+  }
+  function matchParen(s, i) { // s[i] === '('
+    let depth = 0;
+    for (; i < s.length; i++) {
+      if (s[i] === '(') depth++;
+      else if (s[i] === ')') { depth--; if (depth === 0) return i; }
+    }
+    return -1;
+  }
+
+  function stripParams(p) {
+    return p.split(',').map(x => x.trim()).filter(x => x && x !== 'void').map(x => {
+      const m = x.match(/([A-Za-z_]\w*)\s*(?:\[\s*\w*\s*\])?\s*(=.*)?$/);
+      return m ? m[1] + (m[2] ? ' ' + m[2] : '') : x;
+    }).join(', ');
+  }
+
+  function transpile(src) {
+    let { code, strs } = mask(src.replace(/\r/g, ''));
+    const userFns = [];
+    const blynkWrites = [];
+    let hasConnected = false;
+
+    // 1) Препроцессор
+    code = code.split('\n').map(line => {
+      const t = line.trim();
+      if (!t.startsWith('#')) return line;
+      let m;
+      if ((m = t.match(/^#define\s+(\w+)\(([^)]*)\)\s+(.*)$/))) return `const ${m[1]} = (${m[2]}) => (${m[3]});`;
+      if ((m = t.match(/^#define\s+(\w+)\s+(.+)$/))) return `const ${m[1]} = ${m[2]};`;
+      if ((m = t.match(/^#define\s+(\w+)\s*$/))) return `const ${m[1]} = 1;`;
+      return '';
+    }).join('\n');
+
+    // 2) Blynk макростары
+    code = code.replace(/\bBLYNK_WRITE\s*\(\s*V(\d+)\s*\)\s*\{/g, (_, n) => {
+      blynkWrites.push(+n); return `async function __BLYNK_WRITE_${n}(param) {`;
+    });
+    code = code.replace(/\bBLYNK_CONNECTED\s*\(\s*\)\s*\{/g, () => {
+      hasConnected = true; return 'async function __BLYNK_CONNECTED() {';
+    });
+
+    // 2б) C++ лямбда: []() { ... } → async () => { ... }
+    code = code.replace(/\[\s*[&=]?\s*\]\s*\(([^()]*)\)\s*(?:mutable\s*)?\{/g, (_, ps) => `async (${stripParams(ps)}) => {`);
+
+    // 3) Функция прототиптерін өшіру
+    code = code.replace(new RegExp(`^[ \\t]*(?:static\\s+)?(?:${TYPES})\\s*[*&]?\\s+\\w+\\s*\\([^()]*\\)\\s*;`, 'gm'), '');
+
+    // 4) Функция анықтамалары → async function
+    code = code.replace(
+      new RegExp(`\\b(?:static\\s+|inline\\s+)*(?:${TYPES})\\s*[*&]?\\s+([A-Za-z_]\\w*)\\s*\\(([^()]*)\\)\\s*\\{`, 'g'),
+      (_, name, params) => { userFns.push(name); return `async function ${name}(${stripParams(params)}) {`; }
+    );
+
+    // 5) Түрлендірулерді (cast) алып тастау
+    code = code.replace(new RegExp(`\\(\\s*(?:const\\s+)?(?:${TYPES})\\s*\\*?\\s*\\)`, 'g'), '');
+
+    // 6) Айнымалылар → let
+    const intNames = new Set();
+    code = code.replace(
+      new RegExp(`\\b(?:static\\s+|volatile\\s+|const\\s+)*(${TYPES})\\b\\s*[*&]?\\s*(?=([A-Za-z_]\\w*)\\s*(?:[=;,\\[)]))`, 'g'),
+      (_, type, name) => { if (INT_TYPES.test(type)) intNames.add(name); return 'let '; }
+    );
+    // BlynkTimer timer;  → let timer = new BlynkTimer();
+    code = code.replace(/\b(BlynkTimer|WiFiClientSecure|WiFiClient|HTTPClient)\s+([A-Za-z_]\w*)\s*;/g, 'let $2 = new $1();');
+
+    // 7) Массивтер
+    code = code.replace(/let\s+(\w+)\s*\[\s*[^\]]*\]\s*=\s*(__S\d+__)/g, 'let $1 = $2');
+    code = code.replace(/let\s+(\w+)\s*\[\s*[^\]]*\]\s*=\s*\{([^}]*)\}/g, 'let $1 = [$2]');
+    code = code.replace(/let\s+(\w+)\s*\[\s*([^\]]+)\]\s*;/g, 'let $1 = new Array($2).fill(0);');
+
+    // 8) Сан суффикстері, .length()
+    code = code.replace(/\b(\d+(?:\.\d+)?)(?:UL|ul|LL|ll|L|l|U|u|f|F)\b/g, '$1');
+    code = code.replace(/\.length\s*\(\s*\)/g, '.length');
+
+    // 9) Бүтін сан айнымалыларына меншіктеуді бүтіндеу (int x = 7/2 → 3)
+    for (const name of intNames) {
+      const re = new RegExp(`(?<![\\w.$])${name}\\s*(=|\\/=|\\*=)(?!=)`, 'g');
+      let m, guard = 0;
+      while ((m = re.exec(code)) && guard++ < 5000) {
+        const start = m.index + m[0].length;
+        const end = exprEnd(code, start);
+        const expr = code.slice(start, end).trim();
+        if (!expr.trim()) continue;
+        const op = m[1];
+        const repl = op === '=' ? `${name} = __int(${expr})` : `${name} = __int(${name} ${op[0]} (${expr}))`;
+        code = code.slice(0, m.index) + repl + code.slice(end);
+        re.lastIndex = m.index + repl.length;
+      }
+    }
+
+    // 10) Циклдерге "yield" қосу (браузер қатып қалмауы үшін)
+    const loopRe = /\b(while|for)\s*\(|\bdo\s*\{/g;
+    const hits = [];
+    let mm;
+    while ((mm = loopRe.exec(code))) hits.push({ idx: mm.index, kw: mm[1] || 'do' });
+    for (let h = hits.length - 1; h >= 0; h--) {
+      const { idx, kw } = hits[h];
+      if (kw === 'do') {
+        const b = code.indexOf('{', idx);
+        code = code.slice(0, b + 1) + ' await __y();' + code.slice(b + 1);
+        continue;
+      }
+      const p = code.indexOf('(', idx);
+      const close = matchParen(code, p);
+      if (close < 0) continue;
+      let k = close + 1;
+      while (k < code.length && /\s/.test(code[k])) k++;
+      if (code[k] === '{') {
+        code = code.slice(0, k + 1) + ' await __y();' + code.slice(k + 1);
+      } else if (code[k] === ';') {
+        // do { } while(x);  — құйрығын өзгертпейміз
+        let b = idx - 1;
+        while (b >= 0 && /\s/.test(code[b])) b--;
+        if (kw === 'while' && code[b] === '}') continue;
+        code = code.slice(0, k) + '{ await __y(); }' + code.slice(k + 1);
+      } else {
+        const e = exprEnd(code, k);
+        code = code.slice(0, k) + '{ await __y(); ' + code.slice(k, e + 1) + ' }' + code.slice(e + 1);
+      }
+    }
+
+    // 11) await қою
+    const awaitNames = ['delay', 'delayMicroseconds', ...userFns];
+    for (const name of new Set(awaitNames)) {
+      code = code.replace(new RegExp(`(?<![\\w.$])(?<!function\\s+)(${name})\\s*\\(`, 'g'), 'await $1(');
+    }
+    code = code.replace(/(?<![\w.$])(\w+\.(?:run|begin|connect|POST|GET))\s*\(/g, 'await $1(');
+
+    // 12) Жолдарды қайтару
+    code = code.replace(/__S(\d+)__/g, (_, n) => strs[+n]);
+
+    const bw = blynkWrites.map(n => `${n}: __BLYNK_WRITE_${n}`).join(', ');
+    code = `{\n${code}\n;return {\n setup: typeof setup === 'function' ? setup : null,\n` +
+      ` loop: typeof loop === 'function' ? loop : null,\n bw: {${bw}},\n` +
+      ` bc: ${hasConnected ? '__BLYNK_CONNECTED' : 'null'}\n};\n}`;
+    return code;
+  }
+
+  /* ---------------- Runtime ---------------- */
+  const STOP = { stop: true };
+
+  function sprintf(fmt, args) {
+    let i = 0;
+    return String(fmt).replace(/%(-?\d*)(?:\.(\d+))?([disfcuxXlu%])/g, (m, w, prec, t) => {
+      if (t === '%') return '%';
+      let v = args[i++];
+      let s;
+      switch (t) {
+        case 'd': case 'i': case 'u': case 'l': s = String(Math.trunc(Number(v))); break;
+        case 'f': s = Number(v).toFixed(prec !== undefined ? +prec : 6); break;
+        case 'x': s = (Number(v) >>> 0).toString(16); break;
+        case 'X': s = (Number(v) >>> 0).toString(16).toUpperCase(); break;
+        case 'c': s = typeof v === 'number' ? String.fromCharCode(v) : String(v); break;
+        default: s = String(v);
+      }
+      const width = Math.abs(parseInt(w || '0', 10));
+      if (width && s.length < width) s = w.startsWith('-') ? s.padEnd(width) : s.padStart(width);
+      return s;
+    });
+  }
+
+  function createRunner(hooks) {
+    let ctx = null;
+
+    function start(src, opts = {}) {
+      stop();
+      if (opts.demoToken) src = src.replace(/(#define\s+BLYNK_AUTH_TOKEN\s+)"YOUR_AUTH_TOKEN"/, '$1"SIMULATOR-DEMO-TOKEN"')
+        .replace(/(#define\s+TWILIO_SID\s+)"YOUR_TWILIO_SID"/, '$1"SIMULATOR-DEMO-SID"');
+      let js;
+      try { js = transpile(src); }
+      catch (e) { hooks.error('Аудару қатесі: ' + e.message); return false; }
+
+      const my = ctx = {
+        stopped: false, timers: new Set(), t0: performance.now(), modes: {},
+        queue: [], handlers: {}, connected: null, serialIn: '', lastYield: performance.now(),
+        ledc: {}
+      };
+      const alive = () => { if (my.stopped) throw STOP; };
+      const sleep = ms => new Promise((res, rej) => {
+        const t = setTimeout(() => { my.timers.delete(t); my.stopped ? rej(STOP) : res(); }, Math.max(0, ms));
+        my.timers.add(t);
+      });
+      const millis = () => Math.floor(performance.now() - my.t0);
+      const fmt = (v, b) => {
+        if (typeof v === 'boolean') return v ? '1' : '0';
+        if (typeof v === 'number' && typeof b === 'number') {
+          if (Number.isInteger(v) && [2, 8, 16].includes(b)) return (v >>> 0).toString(b).toUpperCase();
+          if (b === 10 && Number.isInteger(v)) return String(v);
+          return v.toFixed(b);
+        }
+        return String(v);
+      };
+      const drain = async () => {
+        while (my.queue.length) {
+          alive();
+          const [pin, val] = my.queue.shift();
+          const h = my.handlers[pin];
+          if (h) await h(makeParam(val));
+        }
+      };
+      const makeParam = v => {
+        const p = {
+          asInt: () => parseInt(v, 10) || 0, asFloat: () => parseFloat(v) || 0,
+          asDouble: () => parseFloat(v) || 0, asStr: () => String(v), asString: () => String(v)
+        };
+        p[0] = p; return p;
+      };
+
+      class BlynkTimer {
+        constructor() { this.list = []; this.id = 0; }
+        setInterval(ms, fn) { this.list.push({ id: this.id, ms, fn, next: millis() + ms, rep: true }); return this.id++; }
+        setTimeout(ms, fn) { this.list.push({ id: this.id, ms, fn, next: millis() + ms, rep: false }); return this.id++; }
+        deleteTimer(id) { this.list = this.list.filter(t => t.id !== id); }
+        async run() {
+          const now = millis();
+          for (const t of this.list.slice()) {
+            if (now >= t.next) {
+              if (t.rep) t.next = now + t.ms; else this.deleteTimer(t.id);
+              await t.fn();
+            }
+          }
+        }
+      }
+
+      const Serial = {
+        begin() { }, end() { },
+        print(v, b) { alive(); hooks.serial(fmt(v, b)); },
+        println(v = '', b) { alive(); hooks.serial(fmt(v, b) + '\n'); },
+        printf(f, ...a) { alive(); hooks.serial(sprintf(f, a)); },
+        write(v) { hooks.serial(typeof v === 'number' ? String.fromCharCode(v) : String(v)); },
+        available() { return my.serialIn.length; },
+        read() { if (!my.serialIn.length) return -1; const c = my.serialIn.charCodeAt(0); my.serialIn = my.serialIn.slice(1); return c; },
+        peek() { return my.serialIn.length ? my.serialIn.charCodeAt(0) : -1; },
+        readString() { const s = my.serialIn; my.serialIn = ''; return s; },
+        readStringUntil(ch) {
+          const c = typeof ch === 'number' ? String.fromCharCode(ch) : ch;
+          const i = my.serialIn.indexOf(c);
+          const s = i < 0 ? my.serialIn : my.serialIn.slice(0, i);
+          my.serialIn = i < 0 ? '' : my.serialIn.slice(i + 1); return s;
+        },
+        parseInt() { const s = Serial.readString(); return parseInt(s, 10) || 0; },
+        parseFloat() { const s = Serial.readString(); return parseFloat(s) || 0; },
+        setTimeout() { }, flush() { }
+      };
+
+      const Blynk = {
+        async begin(auth, ssid) {
+          hooks.serial(`[Blynk] Wi-Fi желісіне қосылу: ${ssid || ''}...\n`);
+          await sleep(500);
+          hooks.serial('[Blynk] Wi-Fi қосылды. IP: 10.13.37.2\n');
+          await sleep(300);
+          hooks.serial('[Blynk] blynk.cloud серверіне қосылды ✔\n');
+          my.bconn = true; hooks.blynkConnect(true);
+          if (my.connected) await my.connected();
+        },
+        config() { my.bcfg = true; },
+        async connect() { await Blynk.run(); return true; },
+        connected() { return !!my.bconn; },
+        async run() {
+          if (my.bcfg && !my.bconn) {
+            hooks.serial('[Blynk] blynk.cloud серверіне қосылу...\n');
+            await sleep(300);
+            hooks.serial('[Blynk] Қосылды ✔ (симулятор)\n');
+            my.bconn = true; hooks.blynkConnect(true);
+            if (my.connected) await my.connected();
+          }
+          await drain();
+        },
+        virtualWrite(pin, ...vals) { alive(); hooks.blynkWrite(pin, vals.length > 1 ? vals : vals[0]); },
+        logEvent(name, msg = '') { alive(); hooks.blynkEvent(String(name), String(msg)); },
+        syncVirtual(...pins) { for (const p of pins) { const v = hooks.getWidget(p); if (v !== undefined) my.queue.push([p, v]); } },
+        syncAll() { Blynk.syncVirtual(...Object.keys(my.handlers).map(Number)); },
+        disconnect() { my.bconn = false; hooks.blynkConnect(false); }
+      };
+
+      class WiFiClientSecure { setInsecure() { } setCACert() { } }
+      class WiFiClient { }
+      class HTTPClient {
+        constructor() { this.url = ''; this.resp = ''; }
+        begin(a, b) { this.url = String(b === undefined ? a : b); return true; }
+        setAuthorization() { } addHeader() { } setTimeout() { } end() { }
+        async POST(body) {
+          alive(); await sleep(700); alive();
+          if (/twilio\.com/.test(this.url)) {
+            const q = new URLSearchParams(String(body));
+            hooks.sms(q.get('To') || '', q.get('Body') || '');
+            this.resp = '{"status":"queued"}'; return 201;
+          }
+          return 200;
+        }
+        async GET() { alive(); await sleep(300); return 200; }
+        getString() { return this.resp; }
+      }
+      const WiFi = {
+        begin(ssid) { hooks.serial(`[WiFi] ${ssid} желісіне қосылу...\n`); my.wifiAt = millis(); },
+        status() { return my.wifiAt != null && millis() - my.wifiAt > 800 ? 3 : 6; }, localIP() { return '10.13.37.2'; }, mode() { }, disconnect() { }, RSSI() { return -52; }
+      };
+
+      const api = {
+        HIGH: 1, LOW: 0, INPUT: 0, OUTPUT: 1, INPUT_PULLUP: 2, INPUT_PULLDOWN: 3, LED_BUILTIN: 2,
+        CHANGE: 1, RISING: 2, FALLING: 3, DEC: 10, HEX: 16, BIN: 2, OCT: 8, PI: Math.PI,
+        WL_CONNECTED: 3, WIFI_STA: 1, A0: 36, A3: 39, A6: 34, A7: 35,
+        pinMode(p, m) { alive(); my.modes[p] = m; hooks.pinMode(p, m); },
+        digitalWrite(p, v) { alive(); hooks.digitalWrite(p, v ? 1 : 0); },
+        digitalRead(p) { alive(); return hooks.digitalRead(p, my.modes[p]); },
+        analogRead(p) { alive(); return Math.round(hooks.analogRead(p)); },
+        analogWrite(p, v) { alive(); hooks.analogWrite(p, v); },
+        analogReadResolution() { }, analogSetAttenuation() { },
+        ledcSetup() { }, ledcAttachPin(p, ch) { my.ledc[ch] = p; }, ledcAttach(p) { my.ledc['p' + p] = p; },
+        ledcWrite(ch, duty) { const p = my.ledc[ch] !== undefined ? my.ledc[ch] : ch; hooks.analogWrite(p, duty); },
+        ledcWriteTone(ch, f) { const p = my.ledc[ch] !== undefined ? my.ledc[ch] : ch; f ? hooks.tone(p, f) : hooks.noTone(p); },
+        tone(p, f, d) { alive(); hooks.tone(p, f); if (d) { const t = setTimeout(() => hooks.noTone(p), d); my.timers.add(t); } },
+        noTone(p) { alive(); hooks.noTone(p); },
+        millis, micros: () => Math.floor((performance.now() - my.t0) * 1000),
+        async delay(ms) { alive(); await sleep(ms); alive(); },
+        async delayMicroseconds(us) { alive(); await sleep(us / 1000); },
+        map(x, a, b, c, d) { return Math.trunc((x - a) * (d - c) / (b - a)) + c; },
+        constrain: (x, a, b) => Math.min(Math.max(x, a), b),
+        min: Math.min, max: Math.max, abs: Math.abs, sqrt: Math.sqrt, pow: Math.pow, sq: x => x * x,
+        sin: Math.sin, cos: Math.cos, tan: Math.tan, floor: Math.floor, ceil: Math.ceil, round: Math.round,
+        random(a, b) { if (b === undefined) { b = a; a = 0; } return Math.floor(Math.random() * (b - a)) + a; },
+        randomSeed() { }, F: s => s, yield: () => { },
+        attachInterrupt() { }, detachInterrupt() { }, digitalPinToInterrupt: p => p,
+        pulseIn() { return 0; },
+        Serial, Blynk, BlynkTimer, WiFi, WiFiClientSecure, WiFiClient, HTTPClient, NULL: null,
+        urlEncode: s => encodeURIComponent(String(s)),
+        xTaskCreate(fn, name, stack, param) {
+          Promise.resolve().then(() => fn(param)).catch(e => { if (e !== STOP) hooks.error('Тапсырма қатесі: ' + (e && e.message || e)); });
+          return 1;
+        },
+        vTaskDelete() { }, vTaskDelay: async ms => { await sleep(ms); },
+        __int: v => typeof v === 'number' ? Math.trunc(v) : (typeof v === 'boolean' ? +v : v),
+        __y: async () => {
+          alive();
+          if (performance.now() - my.lastYield > 25) { my.lastYield = performance.now(); await sleep(0); }
+        }
+      };
+      for (let i = 0; i <= 31; i++) api['V' + i] = i;
+
+      const names = Object.keys(api);
+      let fn;
+      try {
+        const AsyncFunction = Object.getPrototypeOf(async function () { }).constructor;
+        fn = new AsyncFunction(...names, js);
+      } catch (e) {
+        hooks.error('Синтаксис қатесі: ' + e.message + '\n(Жақшаларды, нүктелі үтірді тексеріңіз)');
+        my.stopped = true;
+        return false;
+      }
+
+      my.inject = (pin, val) => my.queue.push([pin, val]);
+      my.serialPush = s => { my.serialIn += s; };
+
+      (async () => {
+        try {
+          hooks.status('running');
+          const prog = await fn(...names.map(n => api[n]));
+          my.handlers = prog.bw || {};
+          my.connected = prog.bc;
+          if (!prog.setup || !prog.loop) throw new Error('setup() және loop() функциялары табылмады');
+          await prog.setup();
+          while (!my.stopped) {
+            await drain();
+            await prog.loop();
+            my.lastYield = performance.now();
+            await sleep(0);
+          }
+        } catch (e) {
+          if (e !== STOP) {
+            hooks.error('Орындау қатесі: ' + (e && e.message ? e.message : e));
+            my.stopped = true;
+          }
+        } finally {
+          if (ctx === my) hooks.status('stopped');
+        }
+      })();
+      return true;
+    }
+
+    function stop() {
+      if (!ctx) return;
+      ctx.stopped = true;
+      for (const t of ctx.timers) clearTimeout(t);
+      ctx.timers.clear();
+      hooks.status('stopped');
+    }
+
+    return {
+      start, stop,
+      get running() { return !!ctx && !ctx.stopped; },
+      blynkInput(pin, val) { if (ctx && !ctx.stopped) ctx.inject(pin, val); },
+      serialInput(s) { if (ctx && !ctx.stopped) ctx.serialPush(s); }
+    };
+  }
+
+  return { transpile, createRunner };
+})();
+if (typeof module !== 'undefined') module.exports = ArduinoSim;
+
+</script>
+<script>
+{
+/* =========================================================
+ *  БАПТАУЛАР — осы жерді өз деректеріңізбен толтырыңыз
+ * ========================================================= */
+const CONFIG = {
+  authors: [
+    { name: 'Манап Арнұр', role: 'Есеп, оқу материалы, презентация, бейнесабақ' },
+    { name: 'Мұрат Сымбат', role: 'Wokwi жобасы, схема, Blynk бұлтын баптау' },
+    { name: 'Юсупбай Ибрагим', role: 'ESP32 коды, «ақылды» логика, алгоритм' },
+    { name: 'Жолдас Дильназ', role: 'Жоба сайты, симулятор, тестілеу' }
+  ],
+  group: 'ИРК-231, 4-курс',
+  wokwiUrl: 'https://wokwi.com/projects/484013671350345729',   // біздің Wokwi жобамыз
+  wokwiScreenshot: '',     // мысалы: 'images/wokwi.png'
+  reportPdf: 'files/report.pdf',          // жоба есебі
+  lessonPdf: 'files/oku-materialy.pdf',   // оқу материалы
+  presentation: '',        // мысалы: 'files/presentation.pdf' немесе Canva сілтемесі
+  videoFile: 'files/beinesabak.mp4',      // сайтқа ендірілген бейнесабақ
+  youtubeId: ''            // YouTube-қа жүктесеңіз: v= кейінгі бөлік (videoFile-дан басым)
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const src = id => $('src-' + id).textContent.replace(/^\n/, '');
+
+/* Arduino String әдістері */
+String.prototype.toInt = function () { return parseInt(this, 10) || 0; };
+String.prototype.toFloat = function () { return parseFloat(this) || 0; };
+String.prototype.equals = function (s) { return this == s; };
+String.prototype.c_str = function () { return String(this); };
+
+/* ---------- Басты бет / команда ---------- */
+$('m-authors').textContent = CONFIG.authors.map(a => a.name).join(', ');
+$('m-group').textContent = CONFIG.group;
+
+/* ---------- Компоненттер ---------- */
+const I = {
+  esp: '<svg viewBox="0 0 32 32"><rect x="7" y="7" width="18" height="18" rx="2" fill="none" stroke="#ff7a1a" stroke-width="2.2"/><rect x="12" y="12" width="8" height="8" fill="#ff3b1f"/><path d="M11 3v4M16 3v4M21 3v4M11 25v4M16 25v4M21 25v4M3 11h4M3 16h4M3 21h4M25 11h4M25 16h4M25 21h4" stroke="#ff7a1a" stroke-width="2"/></svg>',
+  flame: '<svg viewBox="0 0 32 32"><path d="M16 3c1 6 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 3-8 1 3 3 4 3 4-1-5 0-8 2-11z" fill="#ff3b1f"/></svg>',
+  buzz: '<svg viewBox="0 0 32 32"><circle cx="12" cy="16" r="8" fill="#ff3b1f"/><circle cx="12" cy="16" r="3" fill="#fff"/><path d="M23 10a9 9 0 0 1 0 12M27 7a13 13 0 0 1 0 18" stroke="#ff7a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
+  led: '<svg viewBox="0 0 32 32"><path d="M10 18V11a6 6 0 0 1 12 0v7z" fill="#ff3b1f"/><rect x="8" y="18" width="16" height="3" fill="#ff7a1a"/><path d="M13 21v8M19 21v6" stroke="#999" stroke-width="2"/></svg>',
+  btn: '<svg viewBox="0 0 32 32"><rect x="5" y="9" width="22" height="16" rx="4" fill="#ff7a1a"/><circle cx="16" cy="17" r="5" fill="#fff"/></svg>',
+  cloud: '<svg viewBox="0 0 32 32"><path d="M9 25a6 6 0 0 1-1-12 9 9 0 0 1 17-1 6.5 6.5 0 0 1-1 13z" fill="#ff7a1a"/></svg>',
+  sms: '<svg viewBox="0 0 32 32"><path d="M5 7h22v14H13l-6 5v-5H5z" fill="#ff7a1a"/><path d="M10 13h12M10 17h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+  phone: '<svg viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="26" rx="3" fill="none" stroke="#ff7a1a" stroke-width="2.2"/><circle cx="21" cy="8" r="4" fill="#ff3b1f"/></svg>'
+};
+const PARTS = [
+  { i: 'esp', n: 'ESP32 DevKit', r: 'Микроконтроллер', d: 'Жүйенің «миы»: датчикті оқиды, шешім қабылдайды, Wi-Fi арқылы бұлтпен байланысады.', s: ['Екі ядролы 240 МГц процессор', 'Кірістірілген Wi-Fi және Bluetooth', '12 биттік АЦТ (0–4095)', 'Қорек 3,3 В (USB 5 В)'] },
+  { i: 'flame', n: 'Жалын датчигі KY-026', r: 'Датчик', d: 'От шығаратын инфрақызыл сәулені (760–1100 нм) сезеді. Біздің жобада аналогтық шығыс GPIO34-ке қосылады.', s: ['Сезу бұрышы ≈ 60°', 'Қашықтық 1 м-ге дейін', 'Мәні 0–4095 → 0–100 %', 'Wokwi-де потенциометрмен модельденеді'] },
+  { i: 'buzz', n: 'Зуммер', r: 'Атқарушы құрылғы', d: 'Дабыл кезінде 1 кГц дыбыстық сигнал береді.', s: ['tone(25, 1000) арқылы басқарылады', 'GPIO25 пиніне қосылады', 'Түймемен үнсіз етуге болады'] },
+  { i: 'led', n: 'Қызыл және жасыл LED', r: 'Атқарушы құрылғы', d: 'Қызыл LED дабыл кезінде жанады, жасыл LED жүйенің қалыпты күйін көрсетеді.', s: ['Резистор 220 Ом', 'Қызыл: GPIO26', 'Жасыл: GPIO27'] },
+  { i: 'btn', n: 'Түйме', r: 'Қосымша кіріс', d: 'Дабыл кезінде зуммерді үнсіз етеді, ал қызыл LED жана береді.', s: ['GPIO14, INPUT_PULLUP', 'Басылғанда LOW мәні'] },
+  { i: 'cloud', n: 'Blynk IoT', r: 'Бұлттық платформа', d: 'Деректерді қабылдайды, графикті сақтайды және fire_alarm оқиғасы бойынша смартфонға push-хабарлама жібереді.', s: ['V0: жалын деңгейі, %', 'V1: дабыл күйі (0/255)', 'V2: режим, V3: қолмен дабыл', 'V4: шекті мән (10–90 %)'] },
+  { i: 'phone', n: 'Смартфон', r: 'Пайдаланушы', d: 'Blynk қосымшасы арқылы деңгейді бақылауға, режимді ауыстыруға және хабарлама алуға болады.', s: ['Android / iOS', 'Push-хабарлама', 'Қашықтан басқару'] }
+];
+$('parts-grid').innerHTML = PARTS.map(p => `<div class="card part"><div class="pi">${I[p.i]}</div><span class="role">${p.r}</span><h3>${p.n}</h3><p>${p.d}</p><ul>${p.s.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+/* ---------- Түйреуіштер кестесі ---------- */
+const PINS = [
+  ['Потенциометр (жалын датчигі)', 'SIG', 'GPIO34'], ['Потенциометр', 'VCC / GND', '3V3 / GND'],
+  ['Зуммер', '+ / −', 'GPIO25 / GND'], ['Қызыл LED', 'анод (220 Ом арқылы)', 'GPIO26'],
+  ['Жасыл LED*', 'анод (220 Ом арқылы)', 'GPIO27'], ['LED-тер', 'катод', 'GND'], ['Түйме*', '1 / 2', 'GPIO14 / GND']
+];
+$('pin-table').innerHTML = PINS.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><code>${r[2]}</code></td></tr>`).join('');
+if (CONFIG.wokwiScreenshot) { $('wokwi-shot').style.display = 'block'; $('wokwi-shot').querySelector('img').src = CONFIG.wokwiScreenshot; }
+
+/* ---------- Тестілеу ---------- */
+const TESTS = [
+  ['Жалын = 0 %, АВТО режим', 'Жасыл LED жанады, қызыл LED мен зуммер өшулі, V1 = 0'],
+  ['Жалын 0 → 70 % (≥ 60 %)', 'Дабыл 1 с ішінде қосылады: зуммер 1 кГц, қызыл LED'],
+  ['Дабылдың басталуы', 'Смартфонға fire_alarm хабарламасы келеді'],
+  ['Жалын 70 → 55 %', 'Дабыл сақталады (гистерезис: өшу < 50 %)'],
+  ['Жалын 55 → 45 % (< 50 %)', 'Дабыл өшеді, жасыл LED жанады'],
+  ['Жаңа өрт оқиғасы (жалын 70 %)', 'Дабыл қосылады, жаңа хабарлама жіберіледі'],
+  ['Дабыл кезінде түйме (GPIO14) басылды', 'Зуммер үнсіз, қызыл LED жана береді'],
+  ['Жалын 0 %, V2 = ҚОЛМЕН, V3 = 1', 'Датчикке қарамай дабыл қосылады, хабарлама жоқ'],
+  ['V2 = АВТО, жалын 65 %, V4 = 80 %', 'Дабыл өшеді (жаңа шекті мән)']
+];
+const pill = {wait: '<span class="wait-pill">Күтуде</span>', run: '<span class="run-pill">Орындалуда…</span>', ok: '<span class="ok-pill">Сәйкес</span>', bad: '<span class="bad-pill">Сәйкес емес</span>'};
+$('test-table').innerHTML = TESTS.map((t, i) => `<tr id="tr${i}"><td>${i + 1}</td><td>${t[0]}</td><td>${t[1]}</td><td id="ta${i}">–</td><td id="tp${i}">${pill.wait}</td></tr>`).join('');
+
+/* ---------- Материалдар және бейне ---------- */
+const MATS = [
+  ['PDF', 'Жоба есебі', 'Кіріспе, теориялық және техникалық бөлім, тестілеу, қорытынды, әдебиеттер (23 бет).', CONFIG.reportPdf],
+  ['PDF', 'Оқу материалы', '45 минуттық сабақ жоспары, Wokwi-де қадамдық нұсқаулық, тест сұрақтары мен жауап кілті.', CONFIG.lessonPdf],
+  ['PPT', 'Презентация', '10–15 слайд: мәселе, архитектура, схема, алгоритм, симуляция және нәтижелер.', CONFIG.presentation]
+];
+$('mats').innerHTML = MATS.map(m => `<div class="card mat"><div class="doc">${m[0]}</div><h3>${m[1]}</h3><p>${m[2]}</p>${m[3]
+  ? `<a class="btn btn-fire" href="${esc(m[3])}" target="_blank" rel="noopener">Ашу</a>`
+  : `<a class="btn btn-dark" aria-disabled="true">Жақында қосылады</a>`}</div>`).join('');
+$('video-box').innerHTML = CONFIG.youtubeId
+  ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(CONFIG.youtubeId)}" title="Бейнесабақ" allowfullscreen></iframe>`
+  : CONFIG.videoFile ? `<video src="${esc(CONFIG.videoFile)}" controls preload="metadata" style="width:100%;height:100%;background:#000"></video>`
+  : `<div class="ph"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#ff3b1f"/><path d="M34 28l24 14-24 14z" fill="#fff"/></svg><p style="margin:14px 0 0;font-size:17px"><b>Бейнесабақ осында орналасады</b></p><p style="color:#cdb0a5;font-size:14px">5–10 минут: кіріспе, теория, схема, код, демонстрация, қорытынды</p></div>`;
+if (CONFIG.wokwiUrl) $('wokwi-link').href = CONFIG.wokwiUrl;
+/* Файл жоқ болса (мысалы, тек index.html жүктелсе) – «Жақында қосылады» көрсетіледі */
+async function exists(u) { try { const r = await fetch(u, { method: 'HEAD' }); return r.ok && !/text\/html/.test(r.headers.get('content-type') || ''); } catch (e) { return false; } }
+document.querySelectorAll('#mats a.btn-fire').forEach(async a => {
+  const u = a.getAttribute('href');
+  if (/^https?:/.test(u)) return;
+  if (!(await exists(u))) { a.className = 'btn btn-dark'; a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href'); a.textContent = 'Жақында қосылады'; }
+});
+if (!CONFIG.youtubeId && CONFIG.videoFile) exists(CONFIG.videoFile).then(ok => { if (!ok) $('video-box').innerHTML = `<div class="ph"><svg viewBox="0 0 84 84" style="width:84px;height:84px"><circle cx="42" cy="42" r="40" fill="#ff3b1f"/><path d="M34 28l24 14-24 14z" fill="#fff"/></svg><p style="margin:14px 0 0;font-size:17px"><b>Бейнесабақ осында орналасады</b></p><p style="color:#cdb0a5;font-size:14px">files/beinesabak.mp4 файлын қосыңыз немесе CONFIG.youtubeId жазыңыз</p></div>`; });
+
+
+
+/* ---------- Тест ---------- */
+const QUIZ = [
+  ['Заттар интернеті (IoT) дегеніміз не?', ['Интернеттегі онлайн ойындар', 'Датчиктері бар заттардың желі арқылы деректер алмасуы', 'Компьютерлік вирустың түрі', 'Бағдарламалау тілі'], 1, 'IoT – датчиктер мен атқарушы құрылғылары бар заттардың желі арқылы деректер алмасып, адамсыз әрекет етуі.'],
+  ['Жалын датчигі оттың қандай сәулесін сезеді?', ['Ультракүлгін', 'Рентген', 'Инфрақызыл', 'Радиотолқын'], 2, 'От күшті инфрақызыл сәуле (≈ 760–1100 нм) шығарады, оны фотодиод сезеді.'],
+  ['Жобада қай микроконтроллер қолданылды?', ['ESP32', 'Arduino Uno', 'Raspberry Pi', 'STM32'], 0, 'ESP32-де кірістірілген Wi-Fi бар, сондықтан бұлтқа қосымша модульсіз қосылады.'],
+  ['ESP32-нің analogRead() функциясы қандай аралықта мән береді?', ['0–1', '0–255', '0–1023', '0–4095'], 3, 'ESP32-нің АЦТ-ы 12 биттік: 2¹² = 4096 мән, яғни 0–4095.'],
+  ['LED неге 220 Ом резистор арқылы қосылады?', ['Жарығын күшейту үшін', 'Токты шектеу үшін', 'Түсін өзгерту үшін', 'Wi-Fi жұмыс істеуі үшін'], 1, 'Резистор LED арқылы өтетін токты шектеп, LED пен түйреуішті қорғайды.'],
+  ['Шекті мән 60 %, гистерезис 10 %. Дабыл қосулы тұрғанда жалын 55 %-ға түсті. Не болады?', ['Дабыл бірден өшеді', 'ESP32 қайта жүктеледі', 'Дабыл қосулы қалады', 'Смартфонға жаңа хабарлама барады'], 2, 'Дабыл 50 %-дан (60 − 10) төмен түскенде ғана өшеді, 55 % – шекара аймағы.'],
+  ['Blynk-те смартфонға push-хабарлама жіберетін функция қайсы?', ['Blynk.logEvent()', 'Blynk.virtualWrite()', 'Serial.println()', 'digitalWrite()'], 0, 'logEvent() шаблонда бапталған оқиғаны тіркеп, смартфонға хабарлама жібереді.'],
+  ['Неге loop() ішінде delay() қолданылмады?', ['delay() деген функция жоқ', 'LED жанбай қалады', 'Тек Arduino Uno-да жұмыс істейді', 'Бағдарламаны тоқтатып, бұлтпен байланысты үзеді'], 3, 'delay() кезінде бағдарлама «қатып», Blynk.run() шақырылмайды. Оның орнына BlynkTimer қолданылды.'],
+  ['Wokwi-де жалын датчигі қандай компонентпен модельденді?', ['Түйме', 'Потенциометр', 'Фоторезистор', 'Сервомотор'], 1, 'Wokwi-де жалын датчигі жоқ, потенциометр 0–4095 мән береді, ал код оны 0–100 %-ға айналдырады.'],
+  ['Деректерді Wi-Fi арқылы бұлтқа жіберу IoT архитектурасының қай қабатына жатады?', ['Сезу қабаты', 'Қолданба қабаты', 'Желілік қабат', 'Атқарушы қабат'], 2, 'Желілік қабат деректерді құрылғыдан серверге тасымалдайды (Wi-Fi, TCP/IP).']
+];
+const L = ['A', 'B', 'C', 'D'];
+$('quiz').innerHTML = QUIZ.map((q, i) => `<fieldset class="card q" id="q${i}" style="margin:0"><legend class="sr" style="display:none">${i + 1}</legend><h3><span>${i + 1}.</span>${esc(q[0])}</h3><div class="opts">${q[1].map((o, j) =>
+  `<label class="opt" id="q${i}o${j}"><input type="radio" name="q${i}" value="${j}"><b>${L[j]}</b>${esc(o)}</label>`).join('')}</div><div class="mark"></div></fieldset>`).join('');
+$('key-table').innerHTML = QUIZ.map((q, i) => `<tr><td>${i + 1}</td><td><b>${L[q[2]]}</b> – ${esc(q[1][q[2]])}</td><td>${esc(q[3])}</td></tr>`).join('');
+$('quiz-check').addEventListener('click', () => {
+  let s = 0, answered = 0;
+  QUIZ.forEach((q, i) => {
+    const el = $('q' + i), v = document.querySelector(`input[name=q${i}]:checked`);
+    el.classList.remove('right', 'wrong');
+    if (!v) return;
+    answered++;
+    const ok = +v.value === q[2]; if (ok) s++;
+    el.classList.add(ok ? 'right' : 'wrong');
+    el.querySelector('.mark').textContent = ok ? 'Дұрыс' : 'Қате';
+  });
+  const grade = s >= 9 ? '«5»' : s >= 7 ? '«4»' : s >= 5 ? '«3»' : '«2»';
+  $('quiz-score').textContent = answered < QUIZ.length
+    ? `Нәтиже: ${s} / ${QUIZ.length} (${QUIZ.length - answered} сұраққа жауап берілмеді)`
+    : `Нәтиже: ${s} / ${QUIZ.length} · баға ${grade}`;
+});
+$('quiz-reset').addEventListener('click', () => {
+  $('quiz').reset(); $('quiz-score').textContent = '';
+  QUIZ.forEach((q, i) => { $('q' + i).classList.remove('right', 'wrong'); });
+  document.querySelectorAll('.opt.key').forEach(o => o.classList.remove('key'));
+  $('key-box').classList.remove('show'); $('key-btn').setAttribute('aria-expanded', 'false'); $('key-btn').textContent = 'Жауап кілті';
+});
+$('key-btn').addEventListener('click', e => {
+  const open = !$('key-box').classList.contains('show');
+  $('key-box').classList.toggle('show', open);
+  e.currentTarget.setAttribute('aria-expanded', open);
+  e.currentTarget.textContent = open ? 'Жауап кілтін жасыру' : 'Жауап кілті';
+  QUIZ.forEach((q, i) => $(`q${i}o${q[2]}`).classList.toggle('key', open));
+});
+
+/* ---------- Синтаксис бояу ---------- */
+const KW = /^(if|else|for|while|do|return|break|continue|switch|case|default|true|false|const|static|volatile|new|sizeof)$/;
+const TY = /^(void|int|float|double|bool|boolean|long|unsigned|byte|String|char|uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t|size_t|word|short|BlynkTimer)$/;
+const CN = /^(HIGH|LOW|INPUT|OUTPUT|INPUT_PULLUP|LED_BUILTIN|V\d+|[A-Z_][A-Z0-9_]{2,})$/;
+function highlight(code) {
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(^[ \t]*#[^\n]*)|(\b\d+(?:\.\d+)?[UuLlFf]*\b|\b0x[0-9a-fA-F]+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/gm;
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    const t = m[0];
+    let cls = '';
+    if (m[1]) cls = 'c'; else if (m[2]) cls = 's'; else if (m[3]) cls = 'p'; else if (m[4]) cls = 'n';
+    else if (m[5]) cls = KW.test(t) ? 'k' : TY.test(t) ? 't' : 'f';
+    else if (m[6]) cls = KW.test(t) ? 'k' : TY.test(t) ? 't' : CN.test(t) ? 'x' : '';
+    out += cls ? `<span class="tok-${cls}">${esc(t)}</span>` : esc(t);
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+
+/* ---------- Код бөлімі ---------- */
+const FILES = {
+  ino: { name: 'sketch.ino', text: src('main') },
+  diagram: { name: 'diagram.json', text: src('diagram') },
+  libs: { name: 'libraries.txt', text: src('libs') }
+};
+let curFile = 'ino';
+function showFile(f) {
+  curFile = f;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.f === f));
+  $('code-view').innerHTML = highlight(FILES[f].text);
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showFile(b.dataset.f)));
+showFile('ino');
+function flash(btn, txt) { const o = btn.textContent; btn.textContent = txt; btn.classList.add('copied'); setTimeout(() => { btn.textContent = o; btn.classList.remove('copied'); }, 1500); }
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { } ta.remove(); return ok;
+  }
+}
+$('copy-code').addEventListener('click', async e => { flash(e.currentTarget, (await copyText(FILES[curFile].text)) ? 'Көшірілді' : 'Көшіру мүмкін емес'); });
+$('dl-code').addEventListener('click', () => {
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([FILES[curFile].text], { type: 'text/plain' }));
+    a.download = FILES[curFile].name; document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { }
+});
+
+document.querySelectorAll('[data-wf]').forEach(b => b.addEventListener('click', async () => {
+  const f = FILES[b.dataset.wf === 'main' ? 'ino' : b.dataset.wf];
+  if (b.dataset.act === 'copy') return flash(b, (await copyText(f.text)) ? 'Көшірілді' : 'Қате');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.text], { type: 'text/plain' }));
+  a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+}));
+
+/* ---------- Беттер: мәзірдегі бөлімді басқанда тек сол бөлім ашылады ---------- */
+const navLinks = [...document.querySelectorAll('.nav .scroll a')];
+const PAGES = navLinks.map(a => a.getAttribute('href').slice(1));
+document.querySelectorAll('section[id]').forEach(s => { if (PAGES.includes(s.id)) s.dataset.page = s.id; });
+const pageOf = id => {
+  if (PAGES.includes(id)) return id;
+  const el = id && document.getElementById(id);
+  const host = el && el.closest('[data-page]');
+  return host ? host.dataset.page : 'home';
+};
+const titleOf = id => { const a = navLinks.find(a => a.getAttribute('href') === '#' + id); return a.dataset.t || a.textContent; };
+function showPage() {
+  const raw = decodeURIComponent(location.hash.slice(1));
+  const pg = pageOf(raw);
+  document.querySelectorAll('[data-page]').forEach(el => { el.hidden = el.dataset.page !== pg; });
+  navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + pg));
+  const cur = navLinks.find(a => a.classList.contains('on')); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+  const i = PAGES.indexOf(pg), pv = $('pg-prev'), nx = $('pg-next');
+  pv.style.visibility = i > 0 ? '' : 'hidden'; nx.style.visibility = i < PAGES.length - 1 ? '' : 'hidden';
+  if (i > 0) { pv.href = '#' + PAGES[i - 1]; pv.querySelector('b').textContent = titleOf(PAGES[i - 1]); }
+  if (i < PAGES.length - 1) { nx.href = '#' + PAGES[i + 1]; nx.querySelector('b').textContent = titleOf(PAGES[i + 1]); }
+  const target = raw && raw !== pg && document.getElementById(raw);
+  if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+  if (pg === 'wokwi') { const f = $('wk-iframe'); if (!f.src && f.dataset.src) f.src = f.dataset.src; }
+  document.title = (pg === 'home' ? '' : titleOf(pg) + ' · ') + 'FireGuard IoT';
+  window.dispatchEvent(new Event('resize'));
+}
+window.addEventListener('hashchange', showPage);
+showPage();
+
+/* ---------- Wokwi беті ---------- */
+$('wk-url').textContent = CONFIG.wokwiUrl;
+$('wk-open').href = CONFIG.wokwiUrl;
+$('wk-iframe').dataset.src = CONFIG.wokwiUrl.replace(/\/?$/, '') + '/embed';
+if (location.hash === '#wokwi') $('wk-iframe').src = $('wk-iframe').dataset.src;
+
+/* ---------- Сайтты орындағандар ---------- */
+$('team-grid').innerHTML = CONFIG.authors.map(a => `<div class="member"><div class="av">${a.name.split(' ').map(w => w[0]).join('')}</div><b>${a.name}</b><small>${a.role}</small></div>`).join('');
+$('team-info').textContent = `${CONFIG.group} · Абай атындағы ҚазҰПУ · «Желілік технологиялар және заттар интернеті» пәні · 2026`;
+
+/* =========================================================
+ *  ЗЕРТХАНА: виртуалды құрылғы + Blynk + интерпретатор
+ * ========================================================= */
+const state = { flame: 0, button: false, pins: {}, buzzer: 0, widgets: { 2: 0, 3: 0, 4: 60 }, v0: null, v3: 0, sound: true };
+const pct = raw => Math.trunc(raw * 100 / 4095);   // кодтағы map(raw, 0, 4095, 0, 100)
+const editor = $('editor'), hl = $('hl'), gutter = $('gutter');
+
+/* --- Дыбыс (WebAudio) --- */
+let actx = null, osc = null, gain = null;
+function audioInit() {
+  if (actx) { if (actx.state === 'suspended') actx.resume().catch(() => { }); return; }
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    gain = actx.createGain(); gain.gain.value = 0; gain.connect(actx.destination);
+    osc = actx.createOscillator(); osc.type = 'square'; osc.frequency.value = 2000; osc.connect(gain); osc.start();
+  } catch (e) { actx = null; }
+}
+function setBuzzer(f) {
+  state.buzzer = f;
+  $('buzz').classList.toggle('on', f > 0);
+  $('buzz-txt').textContent = f > 0 ? `Зуммер · ${Math.round(f)} Гц` : 'Зуммер';
+  if (!actx) return;
+  if (f > 0) osc.frequency.setTargetAtTime(f, actx.currentTime, 0.005);
+  gain.gain.setTargetAtTime(f > 0 && state.sound ? 0.035 : 0, actx.currentTime, 0.01);
+}
+$('sound').addEventListener('click', e => {
+  state.sound = !state.sound; audioInit();
+  e.currentTarget.setAttribute('aria-pressed', state.sound);
+  e.currentTarget.textContent = 'Дыбыс: ' + (state.sound ? 'қосулы' : 'өшірулі');
+  setBuzzer(state.buzzer);
+});
+
+/* --- Жалын датчигі --- */
+function setFlame(v) {
+  state.flame = +v; $('flame').value = v; $('flame-num').textContent = pct(+v) + ' %'; $('flame-ao').textContent = `analogRead(34) = ${v}`;
+  const k = v / 4095;
+  $('flame-svg').style.transform = `scale(${0.25 + k * 0.85})`;
+  $('flame-svg').style.opacity = 0.25 + k * 0.75;
+}
+$('flame').addEventListener('input', e => setFlame(e.target.value));
+document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => setFlame(b.dataset.v)));
+setFlame(0);
+
+/* --- Түйме --- */
+const pb = $('pbtn');
+const press = d => { state.button = d; pb.classList.toggle('down', d); };
+pb.addEventListener('pointerdown', e => { e.preventDefault(); press(true); pb.setPointerCapture?.(e.pointerId); });
+pb.addEventListener('pointerup', () => press(false));
+pb.addEventListener('pointercancel', () => press(false));
+pb.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(true); } });
+pb.addEventListener('keyup', () => press(false));
+
+/* --- Пиндер --- */
+function renderPins() {
+  const p = state.pins;
+  const on = n => (p[n] || 0) > 0;
+  $('led26').classList.toggle('on', on(26)); $('led27').classList.toggle('on', on(27)); $('led2').classList.toggle('on', on(2));
+  const set = (id, n) => { const v = p[n] || 0; if (v > 1) $(id).style.opacity = 0.3 + 0.7 * v / 255; else $(id).style.opacity = ''; };
+  set('led26', 26); set('led27', 27);
+  $('pins').innerHTML = Object.keys(p).sort((a, b) => a - b).map(n => `<span class="${p[n] ? 'h' : ''}">${n}: ${p[n] > 1 ? p[n] : p[n] ? 'HIGH' : 'LOW'}</span>`).join('');
+}
+let pinRaf = 0;
+const queuePins = () => { if (!pinRaf) pinRaf = requestAnimationFrame(() => { pinRaf = 0; renderPins(); }); };
+
+/* --- Сериялық монитор --- */
+const serialEl = $('serial');
+let serBuf = '', serRaf = 0;
+function serialWrite(s) {
+  serBuf += s;
+  if (!serRaf) serRaf = requestAnimationFrame(() => {
+    serRaf = 0;
+    const atBottom = serialEl.scrollHeight - serialEl.scrollTop - serialEl.clientHeight < 40;
+    serialEl.textContent += serBuf; serBuf = '';
+    const t = serialEl.textContent;
+    if (t.length > 30000) serialEl.textContent = t.slice(-20000);
+    if (atBottom) serialEl.scrollTop = serialEl.scrollHeight;
+  });
+}
+$('clear-ser').addEventListener('click', () => { serialEl.textContent = ''; });
+$('ser-form').addEventListener('submit', e => { e.preventDefault(); const v = $('ser-input').value; runner.serialInput(v + '\n'); serialWrite('> ' + v + '\n'); $('ser-input').value = ''; });
+
+/* --- Blynk панелі --- */
+const v0hist = [];
+function setOnline(on) { $('online').classList.toggle('on', on); $('online').querySelector('span').textContent = on ? 'онлайн' : 'офлайн'; }
+function renderV0(v) {
+  $('g-val').textContent = v == null ? '—' : Math.round(v) + '%';
+  const k = v == null ? 0 : Math.max(0, Math.min(100, v));
+  $('g-arc').setAttribute('stroke-dasharray', `${k} 100`);
+  $('g-arc').setAttribute('stroke', v >= state.widgets[4] ? '#ff3b1f' : '#ff7a1a');
+}
+function renderV3(v) { $('v3').classList.toggle('on', !!+v); $('v3').querySelector('span').textContent = +v ? 'ДАБЫЛ!' : 'Қалыпты'; }
+function setWidget(pin, v) {
+  state.widgets[pin] = v;
+  if (pin === 0) { state.v0 = +v; v0hist.push(+v); if (v0hist.length > 60) v0hist.shift(); renderV0(+v); drawMini(); }
+  if (pin === 1) { state.v3 = +v; renderV3(v); }   // V1 – дабыл күйі (0/255)
+  if (pin === 2) { $('v1').checked = !!+v; $('v1-txt').textContent = 'V2 · Режим: ' + (+v ? 'ҚОЛМЕН' : 'АВТО'); }
+  if (pin === 3) $('v2').checked = !!+v;
+  if (pin === 4) { $('v4').value = v; $('v4-txt').textContent = v; }
+}
+$('v1').addEventListener('change', e => { const v = e.target.checked ? 1 : 0; setWidget(2, v); runner.blynkInput(2, v); });
+$('v2').addEventListener('change', e => { const v = e.target.checked ? 1 : 0; setWidget(3, v); runner.blynkInput(3, v); });
+let v4t = 0;
+$('v4').addEventListener('input', e => {
+  const v = +e.target.value; state.widgets[4] = v; $('v4-txt').textContent = v;
+  clearTimeout(v4t); v4t = setTimeout(() => runner.blynkInput(4, v), 150);
+});
+let toastT = 0, browserNotif = false;
+const smsList = [];
+function smsIn(to, body) {
+  $('toast').classList.add('sms'); $('toast').querySelector('i').textContent = '✉';
+  $('toast-t').textContent = 'SMS · ' + to; $('toast-m').textContent = body;
+  $('toast').classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 4000);
+  const t = new Date();
+  smsList.unshift(`<li><b>${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2, '0')}</b> ${esc(body)}</li>`);
+  $('sms-list').innerHTML = smsList.slice(0, 20).join('');
+}
+const evList = [];
+function notify(name, msg) {
+  $('toast').classList.remove('sms'); $('toast').querySelector('i').textContent = '!';
+  $('toast-t').textContent = 'FireGuard · ' + name;
+  $('toast-m').textContent = msg;
+  $('toast').classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 4000);
+  const t = new Date();
+  evList.unshift(`<li><b>${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2, '0')}</b> ${esc(msg || name)}</li>`);
+  $('events').innerHTML = evList.slice(0, 20).join('');
+  if (browserNotif) { try { new Notification('FireGuard: Өрт қаупі!', { body: msg }); } catch (e) { } }
+}
+if (!('Notification' in window)) $('notif-btn').style.display = 'none';
+$('notif-btn').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try {
+    const p = await Notification.requestPermission();
+    browserNotif = p === 'granted';
+    b.textContent = browserNotif ? 'Браузер хабарламалары қосулы' : 'Рұқсат берілмеді';
+  } catch (err) { b.textContent = 'Бұл жерде қолжетімсіз'; }
+});
+
+/* --- Шағын график (телефон) --- */
+function fitCanvas(c) {
+  const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, r.width, r.height];
+}
+function drawMini() {
+  const [g, w, h] = fitCanvas($('mini'));
+  g.clearRect(0, 0, w, h);
+  const y = v => h - 4 - (v / 100) * (h - 8);
+  g.strokeStyle = '#ffc23d88'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, y(state.widgets[4])); g.lineTo(w, y(state.widgets[4])); g.stroke(); g.setLineDash([]);
+  if (v0hist.length < 2) return;
+  g.strokeStyle = '#ff7a1a'; g.lineWidth = 2; g.beginPath();
+  v0hist.forEach((v, i) => { const x = i / 59 * w; i ? g.lineTo(x, y(v)) : g.moveTo(x, y(v)); });
+  g.stroke();
+}
+
+/* --- Үлкен график --- */
+const hist = [];
+const N = 150;
+function sample() {
+  if (!runner.running) return;
+  const alarm = (state.pins[26] || 0) > 0 || state.v3 > 0 || state.buzzer > 0;
+  hist.push({ f: pct(state.flame), t: +state.widgets[4], a: alarm });
+  if (hist.length > N) hist.shift();
+  drawChart();
+}
+function drawChart() {
+  const c = $('chart');
+  const [g, w, h] = fitCanvas(c);
+  g.clearRect(0, 0, w, h);
+  const pl = 44, pr = 10, pt = 10, pb2 = 22;
+  const X = i => pl + (i / (N - 1)) * (w - pl - pr);
+  const Y = v => pt + (1 - v / 100) * (h - pt - pb2);
+  g.font = '11px Inter, sans-serif'; g.fillStyle = '#a8887d'; g.strokeStyle = '#2c1a15'; g.lineWidth = 1;
+  [0, 25, 50, 75, 100].forEach(v => { g.beginPath(); g.moveTo(pl, Y(v)); g.lineTo(w - pr, Y(v)); g.stroke(); g.fillText(v + '%', 4, Y(v) + 4); });
+  g.fillText('уақыт →', w - 60, h - 6);
+  const off = N - hist.length;
+  g.fillStyle = '#ff3b1f33';
+  hist.forEach((p, i) => { if (p.a) g.fillRect(X(i + off) - 1, pt, (w - pl - pr) / (N - 1) + 2, h - pt - pb2); });
+  const line = (key, col, wd, dash) => {
+    g.strokeStyle = col; g.lineWidth = wd; g.setLineDash(dash || []); g.beginPath();
+    hist.forEach((p, i) => { const x = X(i + off), yy = Y(p[key]); i ? g.lineTo(x, yy) : g.moveTo(x, yy); });
+    g.stroke(); g.setLineDash([]);
+  };
+  if (hist.length > 1) { line('t', '#ffc23d', 1.5, [6, 5]); line('f', '#ff7a1a', 2.5); }
+  else { g.fillStyle = '#a8887d'; g.font = '14px Inter, sans-serif'; g.fillText('Симуляторды іске қосыңыз — график осында сызылады', pl + 10, h / 2); }
+}
+const chartRO = new ResizeObserver(() => { drawChart(); drawMini(); });
+chartRO.observe($('chart'));
+setInterval(sample, 200);
+
+/* --- Интерпретатор --- */
+function statusSet(s, txt) {
+  const el = $('status'); el.className = 'status' + (s === 'running' ? ' on' : s === 'error' ? ' err' : '');
+  el.querySelector('span').textContent = txt;
+  const r = $('run'); const on = s === 'running';
+  r.textContent = on ? 'Тоқтату' : 'Іске қосу'; r.classList.toggle('stop', on);
+}
+let hadError = false;
+const runner = ArduinoSim.createRunner({
+  pinMode(p, m) { },
+  digitalWrite(p, v) { state.pins[p] = v; if (p === 25) setBuzzer(v ? 1000 : 0); queuePins(); },
+  analogWrite(p, v) { state.pins[p] = Math.max(0, Math.min(255, Math.round(v))); queuePins(); },
+  digitalRead(p, mode) {
+    if (p === 14) return mode === 0 ? (state.button ? 1 : 0) : (state.button ? 0 : 1);
+    if (p === 34) return state.flame > 2048 ? 1 : 0;
+    return state.pins[p] ? 1 : 0;
+  },
+  analogRead(p) { return (p === 34 || p === 36) ? state.flame : 0; },   // потенциометр (жалын датчигі)
+  tone(p, f) { if (p === 25) setBuzzer(f); state.pins[p] = 1; queuePins(); },
+  noTone(p) { if (p === 25) setBuzzer(0); state.pins[p] = 0; queuePins(); },
+  serial: serialWrite,
+  blynkWrite(p, v) { setWidget(p, v); },
+  blynkEvent: notify,
+  sms: smsIn,
+  blynkConnect: setOnline,
+  getWidget(p) { return state.widgets[p]; },
+  status(s) { if (s === 'running') statusSet('running', 'Жұмыс істеп тұр'); else if (!hadError) statusSet('stopped', 'Тоқтатылған'); if (s === 'stopped') resetDevice(); },
+  error(msg) { hadError = true; $('err').style.display = 'block'; $('err').textContent = msg; statusSet('error', 'Қате'); }
+});
+function resetDevice() { state.pins = {}; setBuzzer(0); setOnline(false); renderPins(); }
+function run() {
+  audioInit();
+  hadError = false; $('err').style.display = 'none';
+  serialEl.textContent = ''; hist.length = 0; v0hist.length = 0; evList.length = 0; smsList.length = 0;
+  $('events').innerHTML = '<li>Әзірге оқиға жоқ</li>'; $('sms-list').innerHTML = '<li>Әзірге SMS жоқ</li>'; renderV0(null); renderV3(0); drawMini();
+  resetDevice();
+  runner.start(editor.value, { demoToken: true });   // симуляторда Blynk бұлты мен Twilio SMS эмуляцияланады
+}
+$('run').addEventListener('click', () => runner.running ? runner.stop() : run());
+
+/* --- Редактор --- */
+const LS = 'fireguard-code-v1';
+function syncEditor() {
+  hl.innerHTML = highlight(editor.value) + '\n';
+  const n = editor.value.split('\n').length;
+  gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+}
+editor.addEventListener('input', () => { syncEditor(); try { localStorage.setItem(LS, editor.value); } catch (e) { } });
+editor.addEventListener('scroll', () => { hl.scrollTop = editor.scrollTop; hl.scrollLeft = editor.scrollLeft; gutter.scrollTop = editor.scrollTop; });
+editor.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); const s = editor.selectionStart; editor.setRangeText('  ', s, editor.selectionEnd, 'end'); editor.dispatchEvent(new Event('input')); }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+});
+function loadCode(t) { editor.value = t; syncEditor(); editor.scrollTop = 0; try { localStorage.setItem(LS, t); } catch (e) { } }
+$('examples').addEventListener('change', e => { loadCode(src(e.target.value)); run(); });
+$('reset-code').addEventListener('click', () => { $('examples').value = 'main'; loadCode(src('main')); run(); });
+let saved = null; try { saved = localStorage.getItem(LS); } catch (e) { }
+editor.value = saved || src('main'); syncEditor();
+window.claude?.hot?.snapshot?.(() => ({ code: editor.value }));
+window.claude?.hot?.ready?.(d => { if (d && d.code) { editor.value = d.code; syncEditor(); } });
+
+
+/* ---------- Автоматты тестілеу (сайт ішінде) ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitFor(cond, ms) { const t0 = performance.now(); while (performance.now() - t0 < ms) { if (cond()) return performance.now() - t0; await sleep(40); } return -1; }
+const alarm = () => state.v3 > 0;
+const green = () => (state.pins[27] || 0) > 0;
+const red = () => (state.pins[26] || 0) > 0;
+const nEv = () => evList.length;
+const nSms = () => smsList.length;
+function setV(pin, v) { setWidget(pin, v); runner.blynkInput(pin, v); }
+function live() {
+  if (!$('tl-f')) return;
+  $('tl-f').textContent = pct(state.flame) + ' %'; $('tl-t').textContent = state.widgets[4] + ' %';
+  $('tl-m').textContent = +state.widgets[2] ? 'ҚОЛМЕН' : 'АВТО';
+  $('tl-r').textContent = (state.pins[26] || 0) > 0 ? 'ON' : 'OFF'; $('tl-g').textContent = green() ? 'ON' : 'OFF';
+  $('tl-b').textContent = state.buzzer > 0 ? Math.round(state.buzzer) + ' Гц' : 'OFF';
+  $('tl-a').textContent = alarm() ? 'ДАБЫЛ' : 'Қалыпты'; $('tl-n').textContent = nEv();
+}
+setInterval(live, 150);
+let testing = false;
+async function runTests() {
+  if (testing) return; testing = true;
+  const btn = $('t-run'); btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Тестілеу жүріп жатыр…';
+  TESTS.forEach((_, i) => { $('ta' + i).textContent = '–'; $('tp' + i).innerHTML = pill.wait; $('tr' + i).classList.remove('cur'); });
+  if (editor.value !== src('main')) { $('examples').value = 'main'; loadCode(src('main')); }
+  setFlame(0); setWidget(2, 0); setWidget(3, 0); setWidget(4, 60);
+  $('t-sum').textContent = 'Симулятор іске қосылуда…';
+  run();
+  await waitFor(() => $('online').classList.contains('on'), 4000);
+  await sleep(1200);
+  let passed = 0, ev0 = 0;
+  const RAW = p => Math.ceil(p * 4095 / 100);   // пайызды потенциометр мәніне айналдыру
+  const steps = [
+    async () => { setFlame(0); await sleep(1200); return [green() && !alarm() && state.buzzer === 0, `Жасыл LED: ${green() ? 'ON' : 'OFF'}, қызыл LED: ${red() ? 'ON' : 'OFF'}, зуммер: ${state.buzzer ? 'ON' : 'OFF'}, V1 = ${state.v3}`]; },
+    async () => { ev0 = nEv(); setFlame(RAW(70)); const dt = await waitFor(alarm, 3000); await sleep(300);
+      return [dt >= 0 && dt <= 1000 && red() && state.buzzer > 0, dt >= 0 ? `Дабыл ${(dt / 1000).toFixed(2).replace('.', ',')} с ішінде қосылды, қызыл LED: ${red() ? 'ON' : 'OFF'}, зуммер ${Math.round(state.buzzer)} Гц` : 'Дабыл қосылмады']; },
+    async () => { await waitFor(() => nEv() > ev0, 2000); const ok = nEv() === ev0 + 1; return [ok, ok ? `Хабарлама келді: «${$('toast-m').textContent}»` : `Хабарламалар саны: ${nEv() - ev0}`]; },
+    async () => { setFlame(RAW(55)); await sleep(1500); return [alarm(), alarm() ? 'Жалын 55 %: дабыл сақталды, V1 = 255' : 'Дабыл өшіп қалды']; },
+    async () => { setFlame(RAW(45)); const dt = await waitFor(() => !alarm(), 2500); await sleep(300); return [dt >= 0 && green() && !red(), dt >= 0 ? `Дабыл ${(dt / 1000).toFixed(2).replace('.', ',')} с ішінде өшті, жасыл LED: ${green() ? 'ON' : 'OFF'}` : 'Дабыл өшпеді']; },
+    async () => { const n = nEv(); setFlame(RAW(70)); const dt = await waitFor(alarm, 3000); await waitFor(() => nEv() > n, 1500); const ok = dt >= 0 && nEv() === n + 1;
+      return [ok, `Дабыл: ${dt >= 0 ? 'қосылды' : 'жоқ'}, жаңа хабарлама: ${nEv() - n}`]; },
+    async () => { press(true); await sleep(600); press(false); let buzz = 0, redOn = 0;
+      for (let k = 0; k < 15; k++) { await sleep(60); if (state.buzzer > 0) buzz++; if (red()) redOn++; }
+      return [buzz === 0 && redOn === 15 && alarm(), `Зуммер: ${buzz ? 'ON' : 'OFF'}, қызыл LED: ${redOn === 15 ? 'жанып тұр' : 'сөнді'}, V1 = ${state.v3}`]; },
+    async () => { setFlame(0); await waitFor(() => !alarm(), 2500); setV(2, 1); await sleep(400); const n = nEv(); setV(3, 1); const dt = await waitFor(alarm, 2500); await sleep(600);
+      return [dt >= 0 && pct(state.flame) === 0 && nEv() === n, dt >= 0 ? `Жалын 0 % болса да дабыл қосылды, хабарлама жіберілмеді (${nEv() - n})` : 'Дабыл қосылмады']; },
+    async () => { setV(3, 0); setV(2, 0); setFlame(RAW(65)); await waitFor(alarm, 2500); await sleep(300); const was = alarm(); setV(4, 80); const dt = await waitFor(() => !alarm(), 2500); await sleep(300);
+      return [was && dt >= 0, `Шек 60 %: ${was ? 'ДАБЫЛ' : 'жоқ'} → шек 80 %: ${alarm() ? 'ДАБЫЛ' : 'Қалыпты'}`]; }
+  ];
+  for (let i = 0; i < steps.length; i++) {
+    if (!runner.running) { $('ta' + i).textContent = 'Симулятор тоқтап қалды'; $('tp' + i).innerHTML = pill.bad; continue; }
+    $('tr' + i).classList.add('cur'); $('tp' + i).innerHTML = pill.run;
+    $('t-sum').textContent = `${i + 1}-тест орындалуда…`;
+    let ok = false, txt = '';
+    try { [ok, txt] = await steps[i](); } catch (e) { txt = 'Қате: ' + e.message; }
+    $('ta' + i).textContent = txt; $('tp' + i).innerHTML = ok ? pill.ok : pill.bad; $('tr' + i).classList.remove('cur');
+    if (ok) passed++;
+  }
+  setFlame(0); setV(4, 60);
+  const d = new Date();
+  $('t-sum').textContent = `Нәтиже: ${passed} / ${steps.length} тест сәйкес · ${d.toLocaleDateString('kk-KZ')} ${d.toLocaleTimeString('kk-KZ')}`;
+  btn.removeAttribute('aria-disabled'); btn.textContent = 'Тестілеуді қайта бастау';
+  testing = false;
+}
+$('t-run').addEventListener('click', runTests);
+
+/* Бөлімге жеткенде симуляторды автоматты түрде іске қосу */
+const labObs = new IntersectionObserver(es => { if (es[0].isIntersecting) { labObs.disconnect(); if (!runner.running) run(); } }, { threshold: 0.15 });
+labObs.observe($('lab'));
+drawChart(); renderPins();
+}
+</script>
+</body>
+</html>
